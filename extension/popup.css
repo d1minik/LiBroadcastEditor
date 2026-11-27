@@ -244,6 +244,51 @@ main { min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: conta
 .settings-group + .settings-group { margin-top: 16px; }
 .settings-group h3, .settings-group summary { font-size: 14px; letter-spacing: -.015em; }
 .settings-group h3 { padding-bottom: 7px; }
+.list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.list-heading h3 { padding: 0; }
+.list-sample {
+  --sample-auto-ink: var(--ink);
+  --sample-selected: color-mix(in srgb, var(--sample-accent) 20%, var(--sample-bg));
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  border-radius: calc(var(--sample-radius) / 3);
+  background: var(--sample-bg);
+  color: var(--sample-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+@supports (color: contrast-color(white)) {
+  .list-sample { --sample-auto-ink: color-mix(in srgb, contrast-color(var(--sample-bg)) 91%, var(--sample-bg)); }
+}
+.list-sample > * { padding: 1px 5px; }
+.list-sample b { font-weight: 550; }
+.list-sample i { font-style: normal; }
+[data-list-sample="moveTable"] {
+  --sample-bg: var(--bc-move-table-bg);
+  --sample-ink: var(--bc-move-table-ink, var(--sample-auto-ink));
+  --sample-accent: var(--bc-move-table-accent);
+  grid-template-columns: auto 1fr 1fr;
+  font-size: calc(11px * var(--bc-move-table-scale));
+}
+.sample-current { background: var(--sample-selected); box-shadow: inset 0 0 0 1px var(--sample-accent); }
+[data-list-sample="boardList"] {
+  --sample-bg: var(--bc-board-list-bg);
+  --sample-ink: var(--bc-board-list-ink, var(--sample-auto-ink));
+  --sample-accent: var(--bc-board-list-accent);
+  grid-template-columns: auto 1fr auto;
+  background: var(--sample-selected);
+  border-inline-start: 3px solid var(--sample-accent);
+  font-size: calc(11px * var(--bc-board-list-scale));
+  font-family: var(--sample-player-font, inherit);
+}
+[data-list-sample="boardList"] > span { grid-row: span 2; }
 .settings-group.picker-target {
   margin-inline: -9px;
   padding: 3px 9px;
@@ -553,7 +598,7 @@ input[type="range"]:focus-visible { --track: var(--canvas); border-radius: var(-
   #pickElement > span { display: none; }
   .workspace { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
   nav { padding: 4px; }
-  [role="tablist"] { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; }
+  [role="tablist"] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 1px; }
   [role="tab"] { flex-direction: column; gap: 2px; padding: 4px 0; font-size: 10px; }
   .utility-tab { margin: 0; }
   .tab-panel, #searchPanel { padding: 16px; }

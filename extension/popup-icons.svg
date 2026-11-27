@@ -124,4 +124,7 @@
   <symbol id="crosshair" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>
   </symbol>
+  <symbol id="list" viewBox="0 0 24 24">
+    <path d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10"/>
+  </symbol>
 </svg>

@@ -254,7 +254,7 @@ function initNavigation(elements) {
 
     pickedGroup = group;
     group.classList.add('picker-target');
-    const heading = group.querySelector(':scope > :is(summary, h3)');
+    const heading = group.querySelector('summary, h3');
     if (heading.matches('h3')) heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
     group.scrollIntoView({ block: 'start' });
@@ -406,6 +406,7 @@ export function initPopupView(elements, shared) {
   const dependentGroups = [...document.querySelectorAll('[data-requires]')];
   const palettes = [...document.querySelectorAll('.palette-sample')];
   const clocks = [...document.querySelectorAll('[data-clock-sample]')];
+  const listPanel = document.getElementById('panel-lists');
   const clockColor = (key, opacityKey) =>
     `color-mix(in srgb, ${elements[key].value} ${elements[opacityKey].value}%, transparent)`;
   const preview = document.querySelector('.mini-page');
@@ -419,8 +420,13 @@ export function initPopupView(elements, shared) {
   }
   const revealSettings = initNavigation(elements);
 
-  function refreshView(resetDrafts = false) {
+  function refreshView(resetDrafts, settings) {
     for (const control of values) control.refresh(resetDrafts);
+    for (const [property, value] of Object.entries(shared.getListCssVariables(settings))) {
+      listPanel.style.setProperty(property, value);
+    }
+    listPanel.style.setProperty('--sample-radius', settings.boardRadius + 'px');
+    listPanel.style.setProperty('--sample-player-font', shared.resolveFontCssValue(settings.nameFont));
     for (const sample of palettes) {
       const prefix = sample.dataset.palette;
       sample.style.setProperty('--light-square', elements[prefix + 'LightColor'].value);

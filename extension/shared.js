@@ -13,6 +13,16 @@
     hideChat: false,
     hideMoveTable: false,
     hideSide: false,
+    moveTableCustomColors: false,
+    moveTableBackground: '#212121',
+    moveTableText: '#eeeeee',
+    moveTableAccent: '#64c9d6',
+    moveTableTextScale: '100',
+    boardListCustomColors: false,
+    boardListBackground: '#212121',
+    boardListText: '#eeeeee',
+    boardListAccent: '#64c9d6',
+    boardListTextScale: '100',
     hideClocks: false,
     hideLiveboardClocks: false,
     hideLiveboardPhoto: true,
@@ -221,6 +231,25 @@
     return resolveFontSetting(value).css;
   }
 
+  function getListCssVariables(settings) {
+    const color = (key) => /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(settings[key]) ? settings[key] : DEFAULT_SETTINGS[key];
+    let boardBackground = 'var(--c-bg-box, #403a34)';
+    if (settings.hideProfileBg) boardBackground = color('pageBgColor');
+    else if (settings.useCustomProfileBgColor) boardBackground = color('profileBgColor');
+
+    const vars = {};
+    for (const [key, prefix] of [['moveTable', '--bc-move-table'], ['boardList', '--bc-board-list']]) {
+      const custom = settings[key + 'CustomColors'];
+      const scale = Number(settings[key + 'TextScale']) || 100;
+      vars[prefix + '-bg'] = custom ? color(key + 'Background') : boardBackground;
+      // An unset ink lets CSS choose a readable foreground on the list surface.
+      vars[prefix + '-ink'] = custom ? color(key + 'Text') : color('nameColor') || 'initial';
+      vars[prefix + '-accent'] = color(custom ? key + 'Accent' : 'lastMoveColor');
+      vars[prefix + '-scale'] = String(Math.min(150, Math.max(75, scale)) / 100);
+    }
+    return vars;
+  }
+
   function normalizePlayerOrderList(value) {
     const normalizeOrderToken = (item) => {
       const trimmed = String(item || '').trim().toLowerCase();
@@ -273,6 +302,7 @@
     LEGACY_PLAYER_ORDER_ITEMS,
     PLAYER_ORDER_ITEMS,
     PLAYER_ORDER_PARTS,
+    getListCssVariables,
     normalizeFontLabel,
     normalizeFontStack,
     normalizePlayerOrderList,

@@ -626,6 +626,9 @@ function applySettings(settings) {
 
   // Global Settings
   root.style.setProperty('--bc-page-bg', settings.pageBgColor);
+  for (const [property, value] of Object.entries(shared.getListCssVariables(settings))) {
+    root.style.setProperty(property, value);
+  }
 
   // Visibility Toggles
   root.style.setProperty('--bc-hide-top-menu', settings.hideHeader ? 'true' : '');

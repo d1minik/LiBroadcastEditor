@@ -180,6 +180,123 @@ main.analyse.is-relay .mchat-mod + .vertical-resize {
     display: var(--bc-display-side, flex) !important;
 }
 
+/* The two lists keep Lichess's layout and state classes. Limit the palette to
+   their own surfaces so the Liveboard, evaluation gauges and tool dialogs
+   continue to use their own settings. */
+main.analyse.is-relay {
+    & .relay-tour__side > :is(.relay-tour__side__header, .relay-games) {
+        --bc-list-bg: var(--bc-board-list-bg);
+        --bc-list-ink: var(--bc-board-list-ink, var(--bc-list-auto-ink));
+        --bc-list-accent: var(--bc-board-list-accent);
+    }
+
+    & :is(.analyse__tools, .analyse__controls) {
+        --bc-list-bg: var(--bc-move-table-bg);
+        --bc-list-ink: var(--bc-move-table-ink, var(--bc-list-auto-ink));
+        --bc-list-accent: var(--bc-move-table-accent);
+    }
+
+    & :is(.analyse__tools, .analyse__controls),
+    & .relay-tour__side > :is(.relay-tour__side__header, .relay-games) {
+        --bc-list-auto-ink: var(--c-font, #bababa);
+        --bc-list-line: color-mix(in srgb, var(--bc-list-ink) 15%, var(--bc-list-bg));
+        --bc-list-muted: color-mix(in srgb, var(--bc-list-ink) 76%, var(--bc-list-bg));
+        --bc-list-quiet: color-mix(in srgb, var(--bc-list-ink) 5%, var(--bc-list-bg));
+        --bc-list-hover: color-mix(in srgb, var(--bc-list-ink) 9%, var(--bc-list-bg));
+        --bc-list-selected: color-mix(in srgb, var(--bc-list-accent) 20%, var(--bc-list-bg));
+        background: var(--bc-list-bg);
+        color: var(--bc-list-ink);
+        box-shadow: none;
+        font-variant-numeric: tabular-nums;
+
+        @supports (color: contrast-color(white)) {
+            --bc-list-auto-ink: color-mix(in srgb, contrast-color(var(--bc-list-bg)) 91%, var(--bc-list-bg));
+        }
+        & :focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+    }
+
+    & .relay-tour__side__header {
+        border-radius: var(--bc-board-radius) var(--bc-board-radius) 0 0;
+        & button {
+            background: var(--bc-list-quiet);
+            color: var(--bc-list-ink);
+            box-shadow: none;
+            text-shadow: none !important;
+        }
+        & button:hover:not(:disabled, .disabled) {
+            background: var(--bc-list-hover);
+            box-shadow: none;
+        }
+        & button.active { background: var(--bc-list-selected); }
+    }
+
+    & .relay-tour__side > .relay-games {
+        border-radius: 0 0 var(--bc-board-radius) var(--bc-board-radius);
+        font-size: calc(.9em * var(--bc-board-list-scale));
+        & .relay-game {
+            min-height: 3.8em;
+            border-bottom-color: var(--bc-list-line);
+        }
+        & .relay-game::before { color: var(--bc-list-muted); }
+        & .relay-game__player { color: var(--bc-list-ink); }
+        & .name {
+            font-family: var(--bc-name-font, inherit);
+            font-weight: var(--bc-name-font-weight, inherit);
+        }
+        & .utitle { color: var(--bc-title-color); }
+        & .relay-game:hover {
+            background: var(--bc-list-hover);
+            border-inline-start-color: var(--bc-list-accent);
+        }
+        & .relay-game--current {
+            background: var(--bc-list-selected);
+            border-inline-start-color: var(--bc-list-accent);
+        }
+        & .relay-game--current::before { color: var(--bc-list-ink); }
+    }
+
+    & .analyse__tools {
+        border-radius: var(--bc-board-radius);
+        & > :first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+        & .analyse__moves {
+            --c-font: var(--bc-list-ink);
+            --c-font-dim: var(--bc-list-muted);
+            --c-font-dimmer: var(--bc-list-muted);
+            --c-bg-zebra: var(--bc-list-quiet);
+            --c-border: var(--bc-list-line);
+            border-end-start-radius: inherit;
+            border-end-end-radius: inherit;
+            font-size: calc(1em * var(--bc-move-table-scale));
+            font-family: var(--bc-name-font, inherit);
+        }
+        & :is(.ceval, .pv_box, .comp-off__hint) {
+            --c-bg-box: var(--bc-list-bg);
+            --c-font-dim: var(--bc-list-muted);
+            --c-font-dimmer: var(--bc-list-muted);
+        }
+        .piece-letter & .tview2 move { font-family: var(--bc-name-font, inherit); }
+        & .tview2-inline move { font-size: calc(13px * var(--bc-move-table-scale)); }
+        & .tview2 move.current { border-color: var(--bc-list-accent); }
+        & .tview2 move.active {
+            background: var(--bc-list-selected);
+            color: var(--bc-list-ink);
+            font-weight: 700;
+            & :is(eval, index, shapes) { color: inherit; }
+        }
+        & .tview2 move:not(.active, .empty):hover { background: var(--bc-list-hover); color: var(--bc-list-ink); }
+    }
+    & .analyse__controls .fbt {
+        color: var(--bc-list-ink);
+        text-shadow: none;
+        &:not(.active, .latent) { background: transparent; }
+        &:hover:not(:disabled, .disabled) { background: var(--bc-list-hover); }
+        &.active { background: var(--bc-list-selected); }
+    }
+}
+
 @container bc-settings style(--bc-display-side: none) {
     main.analyse.is-relay .relay-tour__side:has(> :is(.mchat, .mchat-mod)) {
         display: var(--bc-display-liveboard, flex) !important;

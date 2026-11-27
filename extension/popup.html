@@ -43,6 +43,9 @@
         <button type="button" id="tab-liveboardSettings" role="tab" data-tab-target="liveboardSettings" aria-controls="panel-liveboardSettings" aria-selected="false" tabindex="-1">
           <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#device-tv"></use></svg><span>Liveboard</span>
         </button>
+        <button type="button" id="tab-lists" role="tab" data-tab-target="lists" aria-controls="panel-lists" aria-selected="false" tabindex="-1">
+          <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#list"></use></svg><span>Lists</span>
+        </button>
         <button type="button" class="utility-tab" id="tab-actions" role="tab" data-tab-target="actions" aria-controls="panel-actions" aria-selected="false" tabindex="-1">
           <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#folders"></use></svg><span>Presets</span>
         </button>
@@ -81,7 +84,7 @@
               </div>
               <input type="checkbox" id="hideHeader" data-setting="hideHeader" role="switch" data-inverted aria-describedby="hideHeaderHint">
             </div>
-            <div class="setting-row" data-keywords="sidebar">
+            <div class="setting-row" data-keywords="sidebar board list">
               <div class="row-label">
                 <label for="hideSide">Games list</label>
               </div>
@@ -832,6 +835,79 @@
             </div>
           </div>
         </details>
+      </section>
+
+      <section class="tab-panel" id="panel-lists" data-tab-panel="lists" role="tabpanel" aria-labelledby="tab-lists" hidden>
+        <header class="page-heading">
+          <h2>Broadcast lists</h2>
+          <p>Both lists follow the player bar colors, board corners and last-move highlight.</p>
+        </header>
+        <section class="settings-group primary-fields" aria-labelledby="moveTableHeading">
+          <div class="list-heading">
+            <h3 id="moveTableHeading">Move table</h3>
+            <div class="list-sample" data-list-sample="moveTable" role="img" aria-label="Move table style preview">
+              <span>12</span><b>Nf3</b><b>Nc6</b>
+              <span>13</span><b class="sample-current">Bb5</b><b>a6</b>
+            </div>
+          </div>
+          <div class="group-body">
+            <div class="setting-row">
+              <div class="row-label"><label for="moveTableTextScale">Text size</label></div>
+              <input type="range" id="moveTableTextScale" data-setting="moveTableTextScale" min="75" max="150" data-unit="%">
+            </div>
+            <div class="setting-row">
+              <div class="row-label"><label for="moveTableCustomColors">Custom colors</label></div>
+              <input type="checkbox" id="moveTableCustomColors" data-setting="moveTableCustomColors" role="switch">
+            </div>
+            <div data-requires="moveTableCustomColors" hidden>
+              <div class="setting-row">
+                <div class="row-label"><label for="moveTableBackground">Background</label></div>
+                <input type="color" id="moveTableBackground" data-setting="moveTableBackground">
+              </div>
+              <div class="setting-row">
+                <div class="row-label"><label for="moveTableText">Text color</label></div>
+                <input type="color" id="moveTableText" data-setting="moveTableText">
+              </div>
+              <div class="setting-row">
+                <div class="row-label"><label for="moveTableAccent">Selected move</label></div>
+                <input type="color" id="moveTableAccent" data-setting="moveTableAccent">
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="settings-group primary-fields" aria-labelledby="boardListHeading">
+          <div class="list-heading">
+            <h3 id="boardListHeading">Board list</h3>
+            <div class="list-sample" data-list-sample="boardList" role="img" aria-label="Board list style preview">
+              <span>1</span><b>Carlsen</b><i>½</i>
+              <b>Caruana</b><i>½</i>
+            </div>
+          </div>
+          <div class="group-body">
+            <div class="setting-row">
+              <div class="row-label"><label for="boardListTextScale">Text size</label></div>
+              <input type="range" id="boardListTextScale" data-setting="boardListTextScale" min="75" max="150" data-unit="%">
+            </div>
+            <div class="setting-row">
+              <div class="row-label"><label for="boardListCustomColors">Custom colors</label></div>
+              <input type="checkbox" id="boardListCustomColors" data-setting="boardListCustomColors" role="switch">
+            </div>
+            <div data-requires="boardListCustomColors" hidden>
+              <div class="setting-row">
+                <div class="row-label"><label for="boardListBackground">Background</label></div>
+                <input type="color" id="boardListBackground" data-setting="boardListBackground">
+              </div>
+              <div class="setting-row">
+                <div class="row-label"><label for="boardListText">Text color</label></div>
+                <input type="color" id="boardListText" data-setting="boardListText">
+              </div>
+              <div class="setting-row">
+                <div class="row-label"><label for="boardListAccent">Selected board</label></div>
+                <input type="color" id="boardListAccent" data-setting="boardListAccent">
+              </div>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section class="tab-panel" id="panel-actions" data-tab-panel="actions" role="tabpanel" aria-labelledby="tab-actions" hidden>

@@ -452,7 +452,9 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const [key, button] of inheritButtons) {
       button.hidden = key === 'nameColor' ? elements[key].dataset.customized !== '1' : elements[key].dataset.inherit !== '0';
     }
-    refreshView(resetDrafts);
+    const settings = collectSettingsFromUi();
+    refreshView(resetDrafts, settings);
+    return settings;
   };
 
   const applySettingsToUi = (settings) => {
@@ -583,7 +585,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const buildRuntimeCssVariables = (settings) => {
     const defaults = getDefaultSettings();
-    const vars = {};
+    const vars = shared.getListCssVariables(settings);
     const setVar = (name, value) => {
       if (value === undefined || value === null || value === '') return;
       vars[name] = value;
@@ -1123,8 +1125,7 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
   };
 
   const saveAndNotify = ({ debounceStorageWrite = false, showLiveboardEvaluation = false } = {}) => {
-    refreshControls();
-    const settings = collectSettingsFromUi();
+    const settings = refreshControls();
     pendingWrite = { settings, revision: ++editRevision, showLiveboardEvaluation };
     clearTimeout(writeTimer);
     setSaveStatus('saving', 'Saving…');
