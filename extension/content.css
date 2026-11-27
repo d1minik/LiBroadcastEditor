@@ -207,7 +207,7 @@ main.analyse.is-relay {
         --bc-panel-muted: color-mix(in srgb, var(--bc-panel-ink) 76%, var(--bc-panel-bg));
         --bc-panel-quiet: color-mix(in srgb, var(--bc-panel-ink) 5%, var(--bc-panel-bg));
         --bc-panel-hover: color-mix(in srgb, var(--bc-panel-ink) 9%, var(--bc-panel-bg));
-        --bc-panel-selected: color-mix(in srgb, var(--bc-panel-accent) 20%, var(--bc-panel-bg));
+        --bc-panel-selected: color-mix(in srgb, var(--bc-panel-accent) 12%, var(--bc-panel-bg));
         background: var(--bc-panel-bg);
         color: var(--bc-panel-ink);
         box-shadow: none;

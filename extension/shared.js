@@ -7,6 +7,8 @@
     rating: Object.freeze(['rating'])
   });
   const DEFAULT_PLAYER_ORDER = PLAYER_ORDER_ITEMS.join(',');
+  // Lichess's dark-theme gold, also used in the popup where --c-brag is unavailable.
+  const LICHESS_GOLD = '#bf811d';
 
   const DEFAULT_SETTINGS = Object.freeze({
     hideHeader: false,
@@ -16,12 +18,12 @@
     moveTableCustomColors: false,
     moveTableBackground: '#212121',
     moveTableText: '#eeeeee',
-    moveTableAccent: '#64c9d6',
+    moveTableAccent: LICHESS_GOLD,
     moveTableTextScale: '100',
     boardListCustomColors: false,
     boardListBackground: '#212121',
     boardListText: '#eeeeee',
-    boardListAccent: '#64c9d6',
+    boardListAccent: LICHESS_GOLD,
     boardListTextScale: '100',
     hideClocks: false,
     hideLiveboardClocks: false,
@@ -31,7 +33,7 @@
     underboardCustomColors: false,
     underboardBackground: '#212121',
     underboardText: '#eeeeee',
-    underboardAccent: '#64c9d6',
+    underboardAccent: LICHESS_GOLD,
     underboardTextScale: '100',
     hideEval: false,
     hideBoardCoords: true,
@@ -250,7 +252,7 @@
       vars[prefix + '-bg'] = custom ? color(key + 'Background') : boardBackground;
       // An unset ink lets CSS choose a readable foreground on the panel surface.
       vars[prefix + '-ink'] = custom ? color(key + 'Text') : color('nameColor') || 'initial';
-      vars[prefix + '-accent'] = color(custom ? key + 'Accent' : 'lastMoveColor');
+      vars[prefix + '-accent'] = custom ? color(key + 'Accent') : `var(--c-brag, ${LICHESS_GOLD})`;
       vars[prefix + '-scale'] = String(Math.min(150, Math.max(75, scale)) / 100);
     }
     return vars;

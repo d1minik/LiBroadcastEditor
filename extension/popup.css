@@ -254,7 +254,7 @@ main { min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: conta
 .panel-heading h3 { padding: 0; }
 .panel-sample {
   --sample-auto-ink: var(--ink);
-  --sample-selected: color-mix(in srgb, var(--sample-accent) 20%, var(--sample-bg));
+  --sample-selected: color-mix(in srgb, var(--sample-accent) 12%, var(--sample-bg));
   display: grid;
   align-items: center;
   overflow: hidden;
