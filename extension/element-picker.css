@@ -1,4 +1,10 @@
 #bc-element-picker {
+  --picker-canvas: #202022;
+  --picker-canvas-top: #272729;
+  --picker-field: #343437;
+  --picker-ink: #f5f5f6;
+  --picker-accent: #64c9d6;
+  --picker-focus: #6b6b70;
   position: fixed;
   inset: 0;
   z-index: 2147483647;
@@ -21,11 +27,11 @@
   align-items: center;
   gap: 12px;
   padding: 7px 9px 7px 12px;
-  border: 1px solid #555149;
-  border-radius: 6px;
-  background: #201f1d;
-  color: #f3f0e9;
-  box-shadow: 0 3px 16px #0007;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(var(--picker-canvas-top), var(--picker-canvas));
+  color: var(--picker-ink);
+  box-shadow: 0 3px 16px rgb(19 19 21 / 32%);
   font: 13px/1.4 system-ui, sans-serif;
   pointer-events: auto;
   cursor: default;
@@ -34,25 +40,27 @@
 
 #bc-element-picker button {
   padding: 4px 8px;
-  border: 1px solid #706b61;
-  border-radius: 4px;
-  background: #2c2b28;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--picker-field);
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
+#bc-element-picker button:hover {
+  background: color-mix(in srgb, var(--picker-accent) 14%, var(--picker-canvas));
+}
+
 #bc-element-picker button:focus-visible {
-  outline: 2px solid #ecb46e;
-  outline-offset: 2px;
+  background: var(--picker-focus);
+  outline: none;
 }
 
 #bc-element-picker .bc-picker-outline {
   position: absolute;
   box-sizing: border-box;
-  border: 2px solid #ecb46e;
-  background: #ecb46e22;
-  box-shadow: inset 0 0 0 1px #201f1d;
+  background: color-mix(in srgb, var(--picker-accent) 26%, transparent);
   pointer-events: none;
 }
 
@@ -62,5 +70,6 @@
 }
 
 @media (forced-colors: active) {
-  #bc-element-picker .bc-picker-outline { border-color: Highlight; }
+  #bc-element-picker button:focus-visible { outline: 2px solid Highlight; }
+  #bc-element-picker .bc-picker-outline { border: 2px solid Highlight; }
 }

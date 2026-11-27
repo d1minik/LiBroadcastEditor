@@ -20,8 +20,12 @@ function initNavigation(elements) {
   const count = document.getElementById('searchCount');
   const clear = document.getElementById('clearSearch');
   const narrow = matchMedia('(max-width: 460px)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const syncOrientation = () => tablist.setAttribute('aria-orientation', narrow.matches ? 'horizontal' : 'vertical');
   narrow.addEventListener('change', syncOrientation);
+  reducedMotion.addEventListener('change', () => {
+    for (const panel of panels) delete panel.dataset.tabEnter;
+  });
   syncOrientation();
 
   const stored = localStorage.getItem('bcPopupActiveTab');
@@ -43,7 +47,21 @@ function initNavigation(elements) {
     pickedGroup = null;
   }
 
-  function showSection(id) {
+  function updateTabIndicator(tab, slide = false) {
+    tablist.toggleAttribute('data-slide-indicator', slide && tablist.hasAttribute('data-tab-indicator'));
+    tablist.toggleAttribute('data-tab-indicator', Boolean(tab));
+    if (!tab) return;
+
+    const list = tablist.getBoundingClientRect();
+    const target = tab.getBoundingClientRect();
+    tablist.style.setProperty('--indicator-position', `${target.left - list.left}px ${target.top - list.top}px`);
+    tablist.style.setProperty('--indicator-width', `${target.width}px`);
+    tablist.style.setProperty('--indicator-height', `${target.height}px`);
+  }
+
+  new ResizeObserver(() => updateTabIndicator(tablist.querySelector('[aria-selected="true"]'))).observe(tablist);
+
+  function showSection(id, direction = 0) {
     if (searchPanel.hidden) scrollPositions.set(active, content.scrollTop);
     clearHighlight();
     if (active !== id) clearPickedGroup();
@@ -51,18 +69,30 @@ function initNavigation(elements) {
     search.value = '';
     clear.hidden = true;
     searchPanel.hidden = true;
+    const activeTab = tabs.find(tab => tab.dataset.tabTarget === id);
     for (const tab of tabs) {
-      const selected = tab.dataset.tabTarget === id;
+      const selected = tab === activeTab;
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
     }
-    for (const panel of panels) panel.hidden = panel.dataset.tabPanel !== id;
+    updateTabIndicator(activeTab, direction !== 0);
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.tabPanel !== id;
+      if (panel.hidden || !direction) delete panel.dataset.tabEnter;
+      else panel.dataset.tabEnter = direction > 0 ? 'forward' : 'backward';
+    }
     content.scrollTop = scrollPositions.get(id) || 0;
     localStorage.setItem('bcPopupActiveTab', id);
   }
 
+  function activateTab(tab) {
+    const currentIndex = tabs.findIndex(item => item.dataset.tabTarget === active);
+    const direction = reducedMotion.matches ? 0 : tabs.indexOf(tab) - currentIndex;
+    showSection(tab.dataset.tabTarget, direction);
+  }
+
   showSection(active);
-  tabs.forEach(tab => tab.addEventListener('click', () => showSection(tab.dataset.tabTarget)));
+  tabs.forEach(tab => tab.addEventListener('click', () => activateTab(tab)));
   tablist.addEventListener('keydown', event => {
     const index = tabs.indexOf(event.target);
     if (index < 0) return;
@@ -72,7 +102,7 @@ function initNavigation(elements) {
     if (!(event.key in destinations)) return;
     event.preventDefault();
     const tab = tabs[destinations[event.key]];
-    showSection(tab.dataset.tabTarget);
+    activateTab(tab);
     tab.focus();
   });
 
@@ -130,6 +160,7 @@ function initNavigation(elements) {
     clearPickedGroup();
     for (const panel of panels) panel.hidden = true;
     for (const tab of tabs) tab.setAttribute('aria-selected', 'false');
+    updateTabIndicator(null);
     searchPanel.hidden = false;
     const words = query.split(/\s+/);
     const matches = [];
