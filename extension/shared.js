@@ -28,6 +28,11 @@
     hideLiveboardPhoto: true,
     hideLiveboardFlag: true,
     hideUnderboard: false,
+    underboardCustomColors: false,
+    underboardBackground: '#212121',
+    underboardText: '#eeeeee',
+    underboardAccent: '#64c9d6',
+    underboardTextScale: '100',
     hideEval: false,
     hideBoardCoords: true,
     boardCoordinateScale: '100',
@@ -231,18 +236,19 @@
     return resolveFontSetting(value).css;
   }
 
-  function getListCssVariables(settings) {
+  function getPanelCssVariables(settings) {
     const color = (key) => /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(settings[key]) ? settings[key] : DEFAULT_SETTINGS[key];
     let boardBackground = 'var(--c-bg-box, #403a34)';
     if (settings.hideProfileBg) boardBackground = color('pageBgColor');
     else if (settings.useCustomProfileBgColor) boardBackground = color('profileBgColor');
 
     const vars = {};
-    for (const [key, prefix] of [['moveTable', '--bc-move-table'], ['boardList', '--bc-board-list']]) {
+    const panels = { moveTable: '--bc-move-table', boardList: '--bc-board-list', underboard: '--bc-underboard' };
+    for (const [key, prefix] of Object.entries(panels)) {
       const custom = settings[key + 'CustomColors'];
       const scale = Number(settings[key + 'TextScale']) || 100;
       vars[prefix + '-bg'] = custom ? color(key + 'Background') : boardBackground;
-      // An unset ink lets CSS choose a readable foreground on the list surface.
+      // An unset ink lets CSS choose a readable foreground on the panel surface.
       vars[prefix + '-ink'] = custom ? color(key + 'Text') : color('nameColor') || 'initial';
       vars[prefix + '-accent'] = color(custom ? key + 'Accent' : 'lastMoveColor');
       vars[prefix + '-scale'] = String(Math.min(150, Math.max(75, scale)) / 100);
@@ -302,7 +308,7 @@
     LEGACY_PLAYER_ORDER_ITEMS,
     PLAYER_ORDER_ITEMS,
     PLAYER_ORDER_PARTS,
-    getListCssVariables,
+    getPanelCssVariables,
     normalizeFontLabel,
     normalizeFontStack,
     normalizePlayerOrderList,

@@ -15,7 +15,7 @@ const routes = {
   sidebar: ['hideSide'],
   liveboard: ['hideChat'],
   moves: ['moveTableTextScale'],
-  underboard: ['hideUnderboard'],
+  underboard: ['underboardTextScale'],
   background: ['pageBgColor'],
   liveGame: ['liveboardProfileHeight'],
   livePlayer: ['liveboardNameFontPreset'],

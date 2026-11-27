@@ -25,11 +25,11 @@
     ['eval', 'Evaluation bar', `${broadcast} .eval-gauge`],
     ['board', 'Main board', `${mainBoard} .cg-wrap`],
     ['header', 'Top menu', '#top, .site-header'],
+    ['underboard', 'Underboard panel', '.analyse__underboard'],
     ['liveboard', 'Liveboard', '.mchat, .mchat-mod, .study__multiboard'],
     ['games', 'Board list', '.relay-tour__side > :is(.relay-games, .relay-tour__side__header)'],
     ['sidebar', 'Games list visibility', '.relay-tour__side, .study__side'],
-    ['moves', 'Move list and tools', '.analyse__tools, .analyse__controls'],
-    ['underboard', 'Underboard panel', '.analyse__underboard']
+    ['moves', 'Move list and tools', '.analyse__tools, .analyse__controls']
   ];
 
   let stopPicking;

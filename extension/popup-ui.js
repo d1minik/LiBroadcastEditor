@@ -406,7 +406,7 @@ export function initPopupView(elements, shared) {
   const dependentGroups = [...document.querySelectorAll('[data-requires]')];
   const palettes = [...document.querySelectorAll('.palette-sample')];
   const clocks = [...document.querySelectorAll('[data-clock-sample]')];
-  const listPanel = document.getElementById('panel-lists');
+  const panelsSection = document.getElementById('panel-lists');
   const clockColor = (key, opacityKey) =>
     `color-mix(in srgb, ${elements[key].value} ${elements[opacityKey].value}%, transparent)`;
   const preview = document.querySelector('.mini-page');
@@ -422,11 +422,11 @@ export function initPopupView(elements, shared) {
 
   function refreshView(resetDrafts, settings) {
     for (const control of values) control.refresh(resetDrafts);
-    for (const [property, value] of Object.entries(shared.getListCssVariables(settings))) {
-      listPanel.style.setProperty(property, value);
+    for (const [property, value] of Object.entries(shared.getPanelCssVariables(settings))) {
+      panelsSection.style.setProperty(property, value);
     }
-    listPanel.style.setProperty('--sample-radius', settings.boardRadius + 'px');
-    listPanel.style.setProperty('--sample-player-font', shared.resolveFontCssValue(settings.nameFont));
+    panelsSection.style.setProperty('--sample-radius', settings.boardRadius + 'px');
+    panelsSection.style.setProperty('--sample-player-font', shared.resolveFontCssValue(settings.nameFont));
     for (const sample of palettes) {
       const prefix = sample.dataset.palette;
       sample.style.setProperty('--light-square', elements[prefix + 'LightColor'].value);

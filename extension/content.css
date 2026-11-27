@@ -180,37 +180,41 @@ main.analyse.is-relay .mchat-mod + .vertical-resize {
     display: var(--bc-display-side, flex) !important;
 }
 
-/* The two lists keep Lichess's layout and state classes. Limit the palette to
-   their own surfaces so the Liveboard, evaluation gauges and tool dialogs
-   continue to use their own settings. */
+/* Scope each broadcast panel's palette to its own surface. */
 main.analyse.is-relay {
     & .relay-tour__side > :is(.relay-tour__side__header, .relay-games) {
-        --bc-list-bg: var(--bc-board-list-bg);
-        --bc-list-ink: var(--bc-board-list-ink, var(--bc-list-auto-ink));
-        --bc-list-accent: var(--bc-board-list-accent);
+        --bc-panel-bg: var(--bc-board-list-bg);
+        --bc-panel-ink: var(--bc-board-list-ink, var(--bc-panel-auto-ink));
+        --bc-panel-accent: var(--bc-board-list-accent);
     }
 
     & :is(.analyse__tools, .analyse__controls) {
-        --bc-list-bg: var(--bc-move-table-bg);
-        --bc-list-ink: var(--bc-move-table-ink, var(--bc-list-auto-ink));
-        --bc-list-accent: var(--bc-move-table-accent);
+        --bc-panel-bg: var(--bc-move-table-bg);
+        --bc-panel-ink: var(--bc-move-table-ink, var(--bc-panel-auto-ink));
+        --bc-panel-accent: var(--bc-move-table-accent);
     }
 
-    & :is(.analyse__tools, .analyse__controls),
+    & .analyse__underboard {
+        --bc-panel-bg: var(--bc-underboard-bg);
+        --bc-panel-ink: var(--bc-underboard-ink, var(--bc-panel-auto-ink));
+        --bc-panel-accent: var(--bc-underboard-accent);
+    }
+
+    & :is(.analyse__tools, .analyse__controls, .analyse__underboard),
     & .relay-tour__side > :is(.relay-tour__side__header, .relay-games) {
-        --bc-list-auto-ink: var(--c-font, #bababa);
-        --bc-list-line: color-mix(in srgb, var(--bc-list-ink) 15%, var(--bc-list-bg));
-        --bc-list-muted: color-mix(in srgb, var(--bc-list-ink) 76%, var(--bc-list-bg));
-        --bc-list-quiet: color-mix(in srgb, var(--bc-list-ink) 5%, var(--bc-list-bg));
-        --bc-list-hover: color-mix(in srgb, var(--bc-list-ink) 9%, var(--bc-list-bg));
-        --bc-list-selected: color-mix(in srgb, var(--bc-list-accent) 20%, var(--bc-list-bg));
-        background: var(--bc-list-bg);
-        color: var(--bc-list-ink);
+        --bc-panel-auto-ink: var(--c-font, #bababa);
+        --bc-panel-line: color-mix(in srgb, var(--bc-panel-ink) 15%, var(--bc-panel-bg));
+        --bc-panel-muted: color-mix(in srgb, var(--bc-panel-ink) 76%, var(--bc-panel-bg));
+        --bc-panel-quiet: color-mix(in srgb, var(--bc-panel-ink) 5%, var(--bc-panel-bg));
+        --bc-panel-hover: color-mix(in srgb, var(--bc-panel-ink) 9%, var(--bc-panel-bg));
+        --bc-panel-selected: color-mix(in srgb, var(--bc-panel-accent) 20%, var(--bc-panel-bg));
+        background: var(--bc-panel-bg);
+        color: var(--bc-panel-ink);
         box-shadow: none;
         font-variant-numeric: tabular-nums;
 
         @supports (color: contrast-color(white)) {
-            --bc-list-auto-ink: color-mix(in srgb, contrast-color(var(--bc-list-bg)) 91%, var(--bc-list-bg));
+            --bc-panel-auto-ink: color-mix(in srgb, contrast-color(var(--bc-panel-bg)) 91%, var(--bc-panel-bg));
         }
         & :focus-visible {
             outline: 2px solid currentColor;
@@ -221,16 +225,16 @@ main.analyse.is-relay {
     & .relay-tour__side__header {
         border-radius: var(--bc-board-radius) var(--bc-board-radius) 0 0;
         & button {
-            background: var(--bc-list-quiet);
-            color: var(--bc-list-ink);
+            background: var(--bc-panel-quiet);
+            color: var(--bc-panel-ink);
             box-shadow: none;
             text-shadow: none !important;
         }
         & button:hover:not(:disabled, .disabled) {
-            background: var(--bc-list-hover);
+            background: var(--bc-panel-hover);
             box-shadow: none;
         }
-        & button.active { background: var(--bc-list-selected); }
+        & button.active { background: var(--bc-panel-selected); }
     }
 
     & .relay-tour__side > .relay-games {
@@ -238,62 +242,120 @@ main.analyse.is-relay {
         font-size: calc(.9em * var(--bc-board-list-scale));
         & .relay-game {
             min-height: 3.8em;
-            border-bottom-color: var(--bc-list-line);
+            border-bottom-color: var(--bc-panel-line);
         }
-        & .relay-game::before { color: var(--bc-list-muted); }
-        & .relay-game__player { color: var(--bc-list-ink); }
+        & .relay-game::before { color: var(--bc-panel-muted); }
+        & .relay-game__player { color: var(--bc-panel-ink); }
         & .name {
             font-family: var(--bc-name-font, inherit);
             font-weight: var(--bc-name-font-weight, inherit);
         }
         & .utitle { color: var(--bc-title-color); }
         & .relay-game:hover {
-            background: var(--bc-list-hover);
-            border-inline-start-color: var(--bc-list-accent);
+            background: var(--bc-panel-hover);
+            border-inline-start-color: var(--bc-panel-accent);
         }
         & .relay-game--current {
-            background: var(--bc-list-selected);
-            border-inline-start-color: var(--bc-list-accent);
+            background: var(--bc-panel-selected);
+            border-inline-start-color: var(--bc-panel-accent);
         }
-        & .relay-game--current::before { color: var(--bc-list-ink); }
+        & .relay-game--current::before { color: var(--bc-panel-ink); }
     }
 
     & .analyse__tools {
         border-radius: var(--bc-board-radius);
         & > :first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
         & .analyse__moves {
-            --c-font: var(--bc-list-ink);
-            --c-font-dim: var(--bc-list-muted);
-            --c-font-dimmer: var(--bc-list-muted);
-            --c-bg-zebra: var(--bc-list-quiet);
-            --c-border: var(--bc-list-line);
+            --c-font: var(--bc-panel-ink);
+            --c-font-dim: var(--bc-panel-muted);
+            --c-font-dimmer: var(--bc-panel-muted);
+            --c-bg-zebra: var(--bc-panel-quiet);
+            --c-border: var(--bc-panel-line);
             border-end-start-radius: inherit;
             border-end-end-radius: inherit;
             font-size: calc(1em * var(--bc-move-table-scale));
             font-family: var(--bc-name-font, inherit);
         }
         & :is(.ceval, .pv_box, .comp-off__hint) {
-            --c-bg-box: var(--bc-list-bg);
-            --c-font-dim: var(--bc-list-muted);
-            --c-font-dimmer: var(--bc-list-muted);
+            --c-bg-box: var(--bc-panel-bg);
+            --c-font-dim: var(--bc-panel-muted);
+            --c-font-dimmer: var(--bc-panel-muted);
         }
         .piece-letter & .tview2 move { font-family: var(--bc-name-font, inherit); }
         & .tview2-inline move { font-size: calc(13px * var(--bc-move-table-scale)); }
-        & .tview2 move.current { border-color: var(--bc-list-accent); }
+        & .tview2 move.current { border-color: var(--bc-panel-accent); }
         & .tview2 move.active {
-            background: var(--bc-list-selected);
-            color: var(--bc-list-ink);
+            background: var(--bc-panel-selected);
+            color: var(--bc-panel-ink);
             font-weight: 700;
             & :is(eval, index, shapes) { color: inherit; }
         }
-        & .tview2 move:not(.active, .empty):hover { background: var(--bc-list-hover); color: var(--bc-list-ink); }
+        & .tview2 move:not(.active, .empty):hover { background: var(--bc-panel-hover); color: var(--bc-panel-ink); }
     }
     & .analyse__controls .fbt {
-        color: var(--bc-list-ink);
+        color: var(--bc-panel-ink);
         text-shadow: none;
         &:not(.active, .latent) { background: transparent; }
-        &:hover:not(:disabled, .disabled) { background: var(--bc-list-hover); }
-        &.active { background: var(--bc-list-selected); }
+        &:hover:not(:disabled, .disabled) { background: var(--bc-panel-hover); }
+        &.active { background: var(--bc-panel-selected); }
+    }
+
+    & .analyse__underboard {
+        border-radius: var(--bc-board-radius);
+        font-family: var(--bc-name-font, inherit);
+        font-size: calc(1em * var(--bc-underboard-scale, 1));
+
+        /* Lichess mounts a different view below the tab bar on each selection. */
+        & > * {
+            --c-bg-box: var(--bc-panel-bg);
+            --c-bg-input: var(--bc-panel-quiet);
+            --c-bg-zebra: var(--bc-panel-quiet);
+            --c-border: var(--bc-panel-line);
+            --c-font: var(--bc-panel-ink);
+            --c-font-page: var(--bc-panel-ink);
+            --c-font-dim: var(--bc-panel-muted);
+            --c-font-dimmer: var(--bc-panel-muted);
+            --c-link: color-mix(in srgb, var(--bc-panel-accent) 32%, var(--bc-panel-ink));
+            --c-link-hover: var(--bc-panel-ink);
+        }
+        & > :last-child { border-radius: 0 0 var(--bc-board-radius) var(--bc-board-radius); }
+        & .study__buttons {
+            border-radius: var(--bc-board-radius) var(--bc-board-radius) 0 0;
+            background: var(--bc-panel-quiet);
+            & .tabs-horiz { text-shadow: none; }
+            & [role="tab"]:first-child { border-start-start-radius: var(--bc-board-radius); }
+            & [role="tab"]:last-child { border-start-end-radius: var(--bc-board-radius); }
+            & [role="tab"]:hover { background: var(--bc-panel-hover); border-color: var(--bc-panel-muted); }
+            & [role="tab"]:is(.active, [aria-selected="true"]) {
+                background: var(--bc-panel-selected);
+                color: var(--bc-panel-ink);
+                border-bottom-color: var(--bc-panel-accent);
+            }
+        }
+        & .study__multiboard__top { flex-wrap: wrap; }
+        & :is(.study__multiboard__options, .study__multiboard__pager) { flex-wrap: wrap; }
+        & .now-playing .mini-game {
+            border-radius: var(--bc-board-radius);
+            & .mini-game__player { text-shadow: none; }
+            & .utitle { color: var(--bc-title-color); }
+            &:hover {
+                background: var(--bc-panel-hover);
+                color: var(--bc-panel-ink);
+                border-color: var(--bc-panel-muted);
+            }
+            &.active {
+                background: var(--bc-panel-selected);
+                color: var(--bc-panel-ink);
+                border-color: var(--bc-panel-accent);
+            }
+            & cg-board { border-radius: var(--bc-board-radius); }
+        }
+        & .study__share .downloads .button {
+            background: var(--bc-panel-quiet);
+            color: var(--bc-panel-ink);
+            text-shadow: none;
+            &:hover { background: var(--bc-panel-selected); }
+        }
     }
 }
 
@@ -359,7 +421,7 @@ main.analyse.is-relay {
     ) !important;
 }
 
-/* Custom Board Colors (main board only) */
+/* Main board */
 .analyse__board.main-board .cg-wrap,
 .analyse__board.main-board cg-container,
 .analyse__board.main-board cg-board {
@@ -420,7 +482,8 @@ main.analyse.is-relay {
     display: var(--bc-display-board-resize-handle, initial) !important;
 }
 
-.bc-custom-board .analyse__board.main-board cg-board::before {
+.bc-custom-board .analyse__board.main-board cg-board::before,
+.bc-custom-board main.analyse.is-relay .analyse__underboard .mini-game.is2d cg-board::before {
     background-color: var(--bc-board-light, #f0d9b5) !important;
     background-image: conic-gradient(
         var(--bc-board-dark, #b58863) 0 25%,
@@ -513,7 +576,8 @@ html.bc-multiboard-page.bc-custom-liveboard-board main.analyse.is-relay .box.rel
     opacity: 1 !important;
 }
 
-.analyse__board.main-board square.last-move {
+.analyse__board.main-board square.last-move,
+main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     background-color: var(--bc-last-move-color, rgba(155, 199, 0, 0.41)) !important;
 }
 

@@ -626,7 +626,7 @@ function applySettings(settings) {
 
   // Global Settings
   root.style.setProperty('--bc-page-bg', settings.pageBgColor);
-  for (const [property, value] of Object.entries(shared.getListCssVariables(settings))) {
+  for (const [property, value] of Object.entries(shared.getPanelCssVariables(settings))) {
     root.style.setProperty(property, value);
   }
 

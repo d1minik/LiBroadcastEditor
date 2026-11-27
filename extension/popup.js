@@ -585,7 +585,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const buildRuntimeCssVariables = (settings) => {
     const defaults = getDefaultSettings();
-    const vars = shared.getListCssVariables(settings);
+    const vars = shared.getPanelCssVariables(settings);
     const setVar = (name, value) => {
       if (value === undefined || value === null || value === '') return;
       vars[name] = value;
@@ -829,7 +829,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (settings.useCustomBoardColors) {
       rules.push(`
-.analyse__board.main-board cg-board::before {
+.analyse__board.main-board cg-board::before,
+main.analyse.is-relay .analyse__underboard .mini-game.is2d cg-board::before {
   background-color: var(--bc-board-light, #f0d9b5) !important;
   background-image: conic-gradient(
     var(--bc-board-dark, #b58863) 0 25%,
