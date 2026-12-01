@@ -1,0 +1,22 @@
+LiBroadcastEditor
+
+Copyright (c) 2026 Dominik Töpfer. All rights reserved.
+
+This notice covers the original software and documentation in which Dominik
+Töpfer holds rights. Those rights are reserved except as expressly granted in
+writing by the rights holder or as permitted under applicable law or platform
+terms. Where permission is required, obtain it in writing before installing,
+running, copying, modifying, distributing, or sublicensing the covered software.
+An individual licence applies only to the recipient and scope specified in it.
+
+Licensing enquiries: https://github.com/d1minik
+
+Third-party materials
+
+- Tabler Icons are available under the MIT License. The copyright and full
+  licence text are embedded in popup-icons.svg.
+- The Lichess logo in popup-icons.svg is by sadsnake1 and may only be used to
+  refer to lichess.org. See https://github.com/lichess-org/lila/blob/master/COPYING.md
+- Where bundled, DM Sans is available under the SIL Open Font License 1.1.
+  See extension/fonts/DM-Sans-OFL.txt in the source or fonts/DM-Sans-OFL.txt
+  in the extension package.

@@ -1,6 +1,7 @@
 # Repository root allowlist
 /*
 !/.gitignore
+!/LICENSE
 !/extension/
 !/releases/
 
