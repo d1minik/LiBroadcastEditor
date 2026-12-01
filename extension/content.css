@@ -1,3 +1,5 @@
+/* Broadcast controls are mounted dynamically, including on same-document navigation. */
+@scope (:root:not(.bc-outside-broadcast):has(main.analyse.is-relay)) {
 /* Global Overrides */
 body {
     background: var(--bc-page-bg, #161512) !important;
@@ -5,7 +7,7 @@ body {
 
 /* Visibility Overrides */
 /* Query the same settings container for the header and its descendants. */
-:root {
+:scope {
     container-name: bc-settings;
 }
 
@@ -60,23 +62,8 @@ body {
     display: var(--bc-display-liveboard, flex) !important;
 }
 
-.mchat .mchat__tab.discussion,
-.mchat-mod .mchat__tab.discussion,
-.mchat .mchat__content.discussion,
-.mchat-mod .mchat__content.discussion,
-.mchat .mchat__say,
-.mchat-mod .mchat__say {
-    display: none !important;
-}
-
-.mchat .mchat__tab.liveboard,
-.mchat-mod .mchat__tab.liveboard {
-    display: flex !important;
-}
-
 .mchat .mchat__content.liveboard,
 .mchat-mod .mchat__content.liveboard {
-    display: block !important;
     padding: 0.8rem 1rem 0.9rem !important;
     overflow: visible !important;
 }
@@ -142,12 +129,6 @@ main.analyse.is-relay .slist thead {
     box-shadow: none !important;
 }
 
-main.analyse.is-relay .mchat .mchat__tabs,
-main.analyse.is-relay .mchat-mod .mchat__tabs,
-main.analyse.is-relay .chat__members {
-    display: none !important;
-}
-
 main.analyse.is-relay .study__multiboard + .vertical-resize {
     display: flex !important;
     flex: 0 0 auto !important;
@@ -161,12 +142,6 @@ main.analyse.is-relay .study__multiboard + .vertical-resize hr {
 
 main.analyse.is-relay .mchat + .vertical-resize,
 main.analyse.is-relay .mchat-mod + .vertical-resize {
-    display: none !important;
-}
-
-.relay-admin__container,
-.relay-admin__container .relay-admin,
-.relay-admin__container .study__side {
     display: none !important;
 }
 
@@ -482,54 +457,55 @@ main.analyse.is-relay {
     display: var(--bc-display-board-resize-handle, initial) !important;
 }
 
-.bc-custom-board .analyse__board.main-board cg-board::before,
-.bc-custom-board main.analyse.is-relay .analyse__underboard .mini-game.is2d cg-board::before {
-    background-color: var(--bc-board-light, #f0d9b5) !important;
-    background-image: conic-gradient(
-        var(--bc-board-dark, #b58863) 0 25%,
-        var(--bc-board-light, #f0d9b5) 0 50%,
-        var(--bc-board-dark, #b58863) 0 75%,
-        var(--bc-board-light, #f0d9b5) 0
-    ) !important;
-    background-size: 25% 25% !important;
-    background-position: 0 0 !important;
-    background-repeat: repeat !important;
-    filter: none !important;
-    opacity: 1 !important;
+@container bc-settings style(--bc-custom-board: true) {
+    .analyse__board.main-board cg-board::before,
+    main.analyse.is-relay .analyse__underboard .mini-game.is2d cg-board::before {
+        background-color: var(--bc-board-light, #f0d9b5) !important;
+        background-image: conic-gradient(
+            var(--bc-board-dark, #b58863) 0 25%,
+            var(--bc-board-light, #f0d9b5) 0 50%,
+            var(--bc-board-dark, #b58863) 0 75%,
+            var(--bc-board-light, #f0d9b5) 0
+        ) !important;
+        background-size: 25% 25% !important;
+        background-position: 0 0 !important;
+        background-repeat: repeat !important;
+        filter: none !important;
+        opacity: 1 !important;
+    }
 }
 
-.bc-custom-board main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic .mini-game__board cg-board::before,
-.bc-custom-board main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .mini-game__board cg-board::before,
-.bc-custom-liveboard-board main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic .mini-game__board cg-board::before,
-.bc-custom-liveboard-board main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .mini-game__board cg-board::before {
-    background-color: var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) !important;
-    background-image: conic-gradient(
-        var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 25%,
-        var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0 50%,
-        var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 75%,
-        var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0
-    ) !important;
-    background-size: 25% 25% !important;
-    background-position: 0 0 !important;
-    background-repeat: repeat !important;
-    filter: none !important;
-    opacity: 1 !important;
-}
+@container bc-settings style(--bc-custom-mini-board: true) {
+    main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic .mini-game__board cg-board::before,
+    main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .mini-game__board cg-board::before {
+        background-color: var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) !important;
+        background-image: conic-gradient(
+            var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 25%,
+            var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0 50%,
+            var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 75%,
+            var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0
+        ) !important;
+        background-size: 25% 25% !important;
+        background-position: 0 0 !important;
+        background-repeat: repeat !important;
+        filter: none !important;
+        opacity: 1 !important;
+    }
 
-html.bc-multiboard-page.bc-custom-board main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board cg-board::before,
-html.bc-multiboard-page.bc-custom-liveboard-board main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board cg-board::before {
-    background-color: var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) !important;
-    background-image: conic-gradient(
-        var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 25%,
-        var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0 50%,
-        var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 75%,
-        var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0
-    ) !important;
-    background-size: 25% 25% !important;
-    background-position: 0 0 !important;
-    background-repeat: repeat !important;
-    filter: none !important;
-    opacity: 1 !important;
+    :scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board cg-board::before {
+        background-color: var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) !important;
+        background-image: conic-gradient(
+            var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 25%,
+            var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0 50%,
+            var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 75%,
+            var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0
+        ) !important;
+        background-size: 25% 25% !important;
+        background-position: 0 0 !important;
+        background-repeat: repeat !important;
+        filter: none !important;
+        opacity: 1 !important;
+    }
 }
 
 /* Arrow Colors (main board only) */
@@ -625,7 +601,7 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     background-image: none !important;
 }
 
-html.light .analyse .eval-gauge:has(> .black)::before {
+:scope.light .analyse .eval-gauge:has(> .black)::before {
     background: #606060 !important;
 }
 
@@ -678,14 +654,16 @@ html.light .analyse .eval-gauge:has(> .black)::before {
     height: var(--bc-player-profile-height, 45px) !important;
 }
 
-.bc-hide-profile-bg .relay-board-player,
-.bc-hide-profile-bg .relay-board-player::before {
-    background: transparent !important;
-    box-shadow: none !important;
-}
+@container bc-settings style(--bc-hide-profile-bg: true) {
+    .relay-board-player,
+    .relay-board-player::before {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
 
-.bc-hide-profile-bg .relay-board-player::before {
-    display: none !important;
+    .relay-board-player::before {
+        display: none !important;
+    }
 }
 
 .relay-board-player__photo {
@@ -761,29 +739,31 @@ html.light .analyse .eval-gauge:has(> .black)::before {
     overflow: hidden !important;
 }
 
-.bc-layout-inline .analyse__board.main-board .relay-board-player .info-split {
-    flex: 1 1 auto !important;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    height: auto;
-    min-height: 0;
-    min-width: 0;
-    align-self: center;
-    overflow: hidden !important;
-}
+@container bc-settings style(--bc-layout-inline: true) {
+    .analyse__board.main-board .relay-board-player .info-split {
+        flex: 1 1 auto !important;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        height: auto;
+        min-height: 0;
+        min-width: 0;
+        align-self: center;
+        overflow: hidden !important;
+    }
 
-.bc-layout-inline .analyse__board.main-board .relay-board-player .info-split > div {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0 !important;
-    overflow: hidden !important;
-}
+    .analyse__board.main-board .relay-board-player .info-split > div {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0 !important;
+        overflow: hidden !important;
+    }
 
-.bc-layout-inline .analyse__board.main-board .relay-board-player .info-split > div:first-child {
-    flex: 0 1 auto !important;
+    .analyse__board.main-board .relay-board-player .info-split > div:first-child {
+        flex: 0 1 auto !important;
+    }
 }
 
 .relay-board-player .info-secondary {
@@ -794,81 +774,34 @@ html.light .analyse .eval-gauge:has(> .black)::before {
     min-width: 0 !important;
 }
 
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split {
-    display: flex !important;
-    flex: 1 1 auto !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 0 !important;
-    flex-wrap: nowrap !important;
-    height: auto !important;
-    min-height: 0 !important;
-    min-width: 0 !important;
-    align-self: center !important;
-    overflow: hidden !important;
-}
+/* Keep Lichess's player links, wrappers and event handlers in place. */
+@container bc-settings style(--bc-custom-order: true) {
+    .analyse__board.main-board .relay-board-player .info-split {
+        gap: 0 !important;
 
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-item {
-    display: inline-flex !important;
-    flex: 0 0 auto !important;
-    align-items: center !important;
-    align-self: center !important;
-    gap: 0 !important;
-    min-width: 0 !important;
-    line-height: 1.12 !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-title-name {
-    display: inline-flex !important;
-    flex: 0 1 auto !important;
-    align-items: baseline !important;
-    gap: 0 !important;
-    min-width: 0 !important;
-    overflow: hidden !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-flag,
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-rating {
-    font-size: 0.9em !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-rating {
-    display: var(--bc-display-rating, inline-flex) !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-item.bc-gap-before-12,
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .name.bc-gap-before-12 {
-    margin-inline-start: var(--bc-player-order-gap-12, 6px) !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-item.bc-gap-before-23,
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .name.bc-gap-before-23 {
-    margin-inline-start: var(--bc-player-order-gap-23, 6px) !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-item.bc-gap-before-34,
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .name.bc-gap-before-34 {
-    margin-inline-start: var(--bc-player-order-gap-34, 6px) !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-flag .mini-game__flag {
-    margin-inline-end: 0 !important;
-    transform: none !important;
-    vertical-align: middle !important;
-    align-self: center !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-title-name .utitle,
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-title-name .name,
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-rating .elo {
-    display: inline-flex !important;
-    align-items: center !important;
-    line-height: 1.12 !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-rating .elo {
-    vertical-align: baseline !important;
+        & > div {
+            display: contents !important;
+        }
+        & .utitle {
+            order: var(--bc-order-title);
+            margin-inline-start: var(--bc-gap-title) !important;
+        }
+        & .name {
+            order: var(--bc-order-name);
+            margin-inline-start: var(--bc-gap-name) !important;
+        }
+        &:not(:has(.utitle)) .name {
+            margin-inline-start: var(--bc-gap-title) !important;
+        }
+        & .mini-game__flag {
+            order: var(--bc-order-flag);
+            margin-inline: var(--bc-gap-flag) 0 !important;
+        }
+        & .elo {
+            order: var(--bc-order-rating);
+            margin-inline-start: var(--bc-gap-rating) !important;
+        }
+    }
 }
 
 .relay-board-player .material {
@@ -888,15 +821,9 @@ html.light .analyse .eval-gauge:has(> .black)::before {
     display: var(--bc-display-rating, inline-flex) !important;
 }
 
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-rating .elo {
-    display: var(--bc-display-rating, inline-flex) !important;
-}
-
-.analyse__board.main-board .relay-board-player .name,
-.bc-player-order-custom .analyse__board.main-board .relay-board-player .info-split .bc-order-title-name .name {
+.analyse__board.main-board .relay-board-player .name {
     display: inline-flex !important;
     flex: 1 1 auto !important;
-    align-items: center !important;
     min-width: 0 !important;
     max-width: 100% !important;
     overflow: hidden !important;
@@ -921,12 +848,8 @@ html.light .analyse .eval-gauge:has(> .black)::before {
     display: none !important;
 }
 
-.bc-player-order-custom .analyse__board.main-board .relay-board-player.bc-mainboard-auto-hide-flag .bc-order-flag {
-    display: none !important;
-}
-
-.bc-player-order-custom .analyse__board.main-board .relay-board-player.bc-mainboard-auto-hide-flag .bc-mainboard-gap-after-hidden-flag {
-    margin-inline-start: 0 !important;
+.analyse__board.main-board .relay-board-player.bc-mainboard-auto-hide-flag {
+    --bc-after-flag-gap: 0px;
 }
 
 /* Liveboard */
@@ -1221,7 +1144,7 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile.relay-boa
 }
 
 /* Standalone Multiboard Page (WS2) */
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
@@ -1229,7 +1152,7 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     overflow: visible !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player {
     display: block !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -1239,34 +1162,34 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     box-sizing: border-box !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player.bc-multiboard-source-bottom {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player.bc-multiboard-source-bottom {
     display: none !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player.bc-multiboard-stage > .mini-game__user {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player.bc-multiboard-stage > .mini-game__user {
     display: none !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player .mini-game__clock {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player .mini-game__clock {
     display: none !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player good,
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player bad,
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player .mini-game__result {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player good,
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player bad,
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player .mini-game__result {
     display: none !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.active,
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game:hover,
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.active:hover {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.active,
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game:hover,
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.active:hover {
     outline: none !important;
     box-shadow: none !important;
     border-color: transparent !important;
     background: transparent !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player.bc-multiboard-stage > .cg-gauge {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player.bc-multiboard-stage > .cg-gauge {
     display: flex !important;
     flex-flow: row nowrap !important;
     align-items: stretch !important;
@@ -1277,11 +1200,8 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     box-sizing: border-box !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .study__multiboard__options .bc-multiboard-results-locked {
-    display: none !important;
-}
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__gauge {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__gauge {
     width: unset !important;
     min-width: unset !important;
     max-width: unset !important;
@@ -1293,25 +1213,25 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     box-sizing: border-box !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__gauge tick {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__gauge tick {
     border-bottom-color: var(--bc-eval-zero-color, var(--m-accent--fade-50)) !important;
     border-bottom-width: max(1px, calc(var(--bc-eval-zero-thickness, 7px) * 0.45)) !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board .cg-wrap,
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board cg-container,
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board cg-board {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board .cg-wrap,
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board cg-container,
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic .mini-game__board cg-board {
     border-radius: var(--bc-liveboard-board-radius, var(--bc-board-radius, 6px)) !important;
     overflow: hidden !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile-wrap {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile-wrap {
     flex: 0 0 auto !important;
     display: block !important;
     width: 100% !important;
@@ -1320,7 +1240,7 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     box-sizing: border-box !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player {
     position: relative !important;
     inset: auto !important;
     top: auto !important;
@@ -1335,7 +1255,7 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     box-sizing: border-box !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .left {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .left {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     gap: 0.7em !important;
@@ -1343,7 +1263,7 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     overflow: hidden !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .name {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .name {
     font-family: var(--bc-liveboard-name-font, var(--bc-name-font, inherit)) !important;
     font-weight: var(--bc-liveboard-name-font-weight, var(--bc-name-font-weight, inherit)) !important;
     font-size: calc(
@@ -1361,7 +1281,7 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     white-space: nowrap !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .utitle {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .utitle {
     color: var(--bc-liveboard-title-color, var(--bc-title-color, inherit)) !important;
     font-family: var(--bc-liveboard-title-font, inherit) !important;
     font-size: calc(
@@ -1375,7 +1295,7 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     flex: 0 0 auto !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split {
     display: flex !important;
     flex: 1 1 auto !important;
     flex-direction: row !important;
@@ -1388,36 +1308,36 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     overflow: hidden !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split > div {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split > div {
     display: inline-flex !important;
     align-items: center !important;
     min-width: 0 !important;
     overflow: hidden !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split > div:first-child {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split > div:first-child {
     flex: 0 1 auto !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-secondary {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-secondary {
     flex: 0 0 auto !important;
     gap: 0 !important;
     margin-inline-start: 0.35em !important;
     font-size: 1em !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.bc-multiboard-auto-hide-flag .info-secondary {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.bc-multiboard-auto-hide-flag .info-secondary {
     display: none !important;
     margin-inline-start: 0 !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .mini-game__flag {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .mini-game__flag {
     display: var(--bc-display-liveboard-flag, inline-block) !important;
     width: calc(var(--bc-liveboard-flag-scale, 1) * var(--bc-flag-width, 1em)) !important;
     height: calc(var(--bc-liveboard-flag-scale, 1) * var(--bc-flag-height, 1em)) !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .relay-board-player__photo {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .relay-board-player__photo {
     display: var(--bc-display-liveboard-photo, block) !important;
     border-radius: var(--bc-liveboard-photo-radius, var(--bc-photo-radius, inherit)) !important;
     height: var(--bc-liveboard-player-profile-height, 45px) !important;
@@ -1425,7 +1345,7 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     flex: 0 0 var(--bc-liveboard-player-profile-height, 45px) !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .analyse__clock {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .analyse__clock {
     display: var(--bc-display-liveboard-clocks, flex) !important;
     font-family: var(--bc-liveboard-clock-font, var(--bc-clock-font, inherit)) !important;
     font-weight: var(--bc-liveboard-clock-font-weight, var(--bc-clock-font-weight, inherit)) !important;
@@ -1446,27 +1366,27 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     box-sizing: border-box !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player-top .analyse__clock {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player-top .analyse__clock {
     color: var(--bc-clock-black-color, inherit) !important;
     background: var(--bc-clock-black-bg, inherit) !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player-bot .analyse__clock {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player-bot .analyse__clock {
     color: var(--bc-clock-white-color, inherit) !important;
     background: var(--bc-clock-white-bg, inherit) !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic:hover .bc-multiboard-profile.relay-board-player {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic:hover .bc-multiboard-profile.relay-board-player {
     background: var(--bc-profile-bg, var(--c-bg-box, #403a34)) !important;
     box-shadow: none !important;
     color: var(--c-font) !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic:hover .bc-multiboard-profile .name {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic:hover .bc-multiboard-profile .name {
     color: var(--bc-name-color, var(--c-font)) !important;
 }
 
-html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic:hover .bc-multiboard-profile .utitle {
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic:hover .bc-multiboard-profile .utitle {
     color: var(--bc-title-color, inherit) !important;
 }
 
@@ -1474,4 +1394,5 @@ html.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboa
     .analyse.is-relay .analyse__controls {
         margin-top: var(--bc-player-profile-height, 45px) !important;
     }
+}
 }

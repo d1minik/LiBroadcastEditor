@@ -6,6 +6,8 @@
   <title>LiBroadcastEditor settings</title>
   <link rel="stylesheet" href="popup.css">
   <script defer src="shared.js"></script>
+  <script defer src="storage.js"></script>
+  <script defer src="styles.js"></script>
   <script type="module" src="popup.js"></script>
 </head>
 <body>
@@ -92,8 +94,8 @@
             </div>
             <div class="setting-row" data-keywords="chat mini board">
               <div class="row-label">
-                <label for="hideChat">Liveboard</label>
-                <small id="hideChatHint">The mini board in the chat area.</small>
+                <label for="hideChat">Chat and liveboard panel</label>
+                <small id="hideChatHint">Select Chat or Liveboard on Lichess.</small>
               </div>
               <input type="checkbox" id="hideChat" data-setting="hideChat" role="switch" data-inverted aria-describedby="hideChatHint">
             </div>
@@ -751,6 +753,7 @@
             <div class="setting-row">
               <div class="row-label">
                 <label for="liveboardEvalBarWidth">Evaluation bar width</label>
+                <small>Enable evaluation bars on Lichess to see this setting.</small>
               </div>
               <input type="range" id="liveboardEvalBarWidth" data-setting="liveboardEvalBarWidth" min="1" max="12" data-unit="%">
             </div>

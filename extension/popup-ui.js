@@ -261,7 +261,7 @@ function initNavigation(elements) {
   };
 }
 
-// Keep the range and color picker as the source of truth for sync and presets.
+// Keep the range and color picker as the source of truth for saved settings and presets.
 function initValueControl(input) {
   const isRange = input.type === 'range';
   const unit = input.dataset.unit;

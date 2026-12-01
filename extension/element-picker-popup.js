@@ -32,7 +32,7 @@ export async function initElementPicker(revealSettings) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []);
 
   if (tab?.id !== undefined) {
-    const selection = await chrome.tabs.sendMessage(tab.id, { action: 'bc-picker:take' }).catch(() => null);
+    const selection = await chrome.tabs.sendMessage(tab.id, { action: 'bc-picker:take' }, { frameId: 0 }).catch(() => null);
     if (selection && Object.hasOwn(routes, selection.key)) revealSettings(routes[selection.key]);
   }
 
@@ -40,16 +40,16 @@ export async function initElementPicker(revealSettings) {
   button.addEventListener('click', async () => {
     button.disabled = true;
     status.textContent = '';
-    if (/^https?:\/\/lichess\.org\/broadcast\//.test(tab?.url)) {
+    if (tab?.id !== undefined) {
       try {
-        const response = await chrome.tabs.sendMessage(tab.id, { action: 'bc-picker:start' });
+        const response = await chrome.tabs.sendMessage(tab.id, { action: 'bc-picker:start' }, { frameId: 0 });
         if (response?.ok) {
           window.close();
           return;
         }
         status.textContent = 'Open a broadcast round to pick an element.';
       } catch {
-        status.textContent = 'Reload the broadcast tab and try again.';
+        status.textContent = 'Open a Lichess broadcast round, or reload the round and try again.';
       }
     } else {
       status.textContent = 'Open a Lichess broadcast to pick an element.';

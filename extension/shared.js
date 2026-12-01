@@ -133,6 +133,25 @@
     liveboardClockFontWeight: ''
   });
 
+  // The range limits also apply to values from files and older installations.
+  const ranges = {
+    boardRadius: [0, 30], boardCoordinateScale: [100, 200],
+    evalBarWidth: [2, 50], evalBarRadius: [0, 20], evalZeroThickness: [1, 14],
+    evalMarginLeft: [0, 50], evalMarginRight: [0, 50], underboardMargin: [0, 200],
+    playerProfileHeight: [45, 120], playerMargin: [0, 100], playerProfileLeftMargin: [0, 48],
+    photoRadius: [0, 50], profileItemSize: [10, 60],
+    playerOrderGap12: [0, 40], playerOrderGap23: [0, 40], playerOrderGap34: [0, 40],
+    clockRadius: [0, 30], clockBorderWidth: [0, 10],
+    liveboardProfileHeight: [45, 120], liveboardProfileLeftMargin: [0, 48],
+    liveboardEvalBarWidth: [1, 12], liveboardEvalBarGap: [0, 100],
+    liveboardBoardRadius: [0, 50], liveboardPhotoRadius: [0, 50],
+    liveboardEvalBarRadius: [0, 50], liveboardClockRadius: [0, 50],
+    liveboardScale: [55, 140], liveboardFlagScale: [60, 160],
+    liveboardTextScale: [60, 180], liveboardNameScale: [60, 180],
+    liveboardTitleScale: [60, 180], liveboardClockScale: [60, 180],
+    moveTableTextScale: [75, 150], boardListTextScale: [75, 150], underboardTextScale: [75, 150]
+  };
+
   const FONT_PRESETS = Object.freeze([
     Object.freeze({ label: 'Noto Sans', css: "'Noto Sans', sans-serif" }),
     Object.freeze({ label: 'Roboto', css: 'Roboto, sans-serif' }),
@@ -205,8 +224,18 @@
   const FONT_PRESET_BY_LABEL = new Map(FONT_PRESETS.map((preset) => [normalizeFontLabel(preset.label), preset]));
   const FONT_PRESET_BY_STACK = new Map(FONT_PRESETS.map((preset) => [normalizeFontStack(preset.css), preset]));
 
+  function isFontStack(value) {
+    if (typeof value !== 'string' || value.length > 256) return false;
+    if (!value.trim()) return true;
+    // Accept local family names and fallback lists. CSS functions, escapes and
+    // declaration delimiters have no place in a font name used in an export.
+    return value.split(',').every(part =>
+      /^(?:[\p{L}\p{M}\p{N} ._-]+|"[\p{L}\p{M}\p{N} .'_-]+"|'[\p{L}\p{M}\p{N} ."_-]+')$/u.test(part.trim())
+    );
+  }
+
   function resolveFontSetting(value) {
-    const rawValue = String(value || '').trim();
+    const rawValue = isFontStack(value) ? value.trim() : '';
     if (!rawValue) {
       return { label: '', css: '', families: [], preset: null };
     }
@@ -285,22 +314,54 @@
     return uniqueItems;
   }
 
+  const legacyOrderKeys = LEGACY_PLAYER_ORDER_ITEMS.map(item =>
+    'playerOrder' + item[0].toUpperCase() + item.slice(1)
+  );
+  const STORAGE_KEYS = Object.freeze([...Object.keys(DEFAULT_SETTINGS), ...legacyOrderKeys]);
+
   function resolvePlayerOrder(settings) {
-    const listFromString = normalizePlayerOrderList(settings.playerOrderList);
-    if (listFromString.length === PLAYER_ORDER_ITEMS.length) return listFromString;
-
-    const legacyItems = LEGACY_PLAYER_ORDER_ITEMS.map((key) => {
-      const settingKey = `playerOrder${key.charAt(0).toUpperCase()}${key.slice(1)}`;
-      const orderValue = Number(settings[settingKey]);
-      return {
-        key,
-        order: Number.isFinite(orderValue) ? orderValue : 99
-      };
+    if (typeof settings.playerOrderList === 'string' && settings.playerOrderList.trim()) {
+      return normalizePlayerOrderList(settings.playerOrderList);
+    }
+    const items = LEGACY_PLAYER_ORDER_ITEMS.map((item, index) => {
+      const value = settings[legacyOrderKeys[index]];
+      const rank = Number(value);
+      return { item, rank: value != null && Number.isFinite(rank) ? rank : Infinity };
     });
+    return normalizePlayerOrderList(items.sort((a, b) => a.rank - b.rank).map(entry => entry.item).join(','));
+  }
 
-    legacyItems.sort((a, b) => a.order - b.order);
-    const legacyOrder = legacyItems.map((item) => item.key);
-    return normalizePlayerOrderList(legacyOrder.join(','));
+  function normalizeSetting(key, value) {
+    if (!Object.hasOwn(DEFAULT_SETTINGS, key)) return undefined;
+    const fallback = DEFAULT_SETTINGS[key];
+    if (typeof fallback === 'boolean') return typeof value === 'boolean' ? value : undefined;
+    if (typeof value !== 'string' && typeof value !== 'number') return undefined;
+    const text = String(value).trim();
+    if (!text) return fallback === '' ? '' : undefined;
+
+    if (key === 'playerOrderList') return normalizePlayerOrderList(text).join(',');
+    if (key === 'playerInfoLayout') return ['inline', 'default'].includes(text) ? text : undefined;
+    if (key.endsWith('Font')) return isFontStack(text) ? resolveFontSetting(text).label : undefined;
+    if (key.endsWith('FontWeight')) return /^[1-9]00$/.test(text) ? text : undefined;
+    const range = key.endsWith('Opacity') ? [0, 100] : ranges[key];
+    if (range) {
+      if (!/^[+-]?\d+(?:\.\d+)?$/.test(text)) return undefined;
+      const number = Number(text);
+      if (!Number.isFinite(number)) return undefined;
+      return String(Math.min(range[1], Math.max(range[0], Math.round(number))));
+    }
+    if (!/^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(text)) return undefined;
+    if (text.length <= 5) return '#' + [...text.slice(1)].map(digit => digit + digit).join('');
+    return text;
+  }
+
+  function normalizeSettings(input = {}) {
+    const settings = { ...DEFAULT_SETTINGS };
+    for (const key of Object.keys(settings)) {
+      if (Object.hasOwn(input, key)) settings[key] = normalizeSetting(key, input[key]) ?? DEFAULT_SETTINGS[key];
+    }
+    settings.playerOrderList = resolvePlayerOrder(input).join(',');
+    return settings;
   }
 
   globalScope.LiBroadcastShared = Object.freeze({
@@ -310,7 +371,11 @@
     LEGACY_PLAYER_ORDER_ITEMS,
     PLAYER_ORDER_ITEMS,
     PLAYER_ORDER_PARTS,
+    STORAGE_KEYS,
     getPanelCssVariables,
+    isFontStack,
+    normalizeSetting,
+    normalizeSettings,
     normalizeFontLabel,
     normalizeFontStack,
     normalizePlayerOrderList,

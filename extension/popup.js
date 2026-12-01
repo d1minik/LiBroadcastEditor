@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fontPresetElements = Object.fromEntries(
     Array.from(document.querySelectorAll('[data-font-for]'), select => [select.dataset.fontFor, select])
   );
-  const STORAGE_WRITE_DEBOUNCE_MS = 250;
+  const STORAGE_WRITE_INTERVAL_MS = 50;
 
   const ORDER_LABELS = {
     titleName: 'Title + Name',
@@ -174,10 +174,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   };
 
-  const canonicalizeFontSetting = (value) => resolveFontSetting(value).label;
-  const formatFontSettingForUi = (value) => resolveFontSetting(value).label;
-  const resolveFontCssValue = (value) => resolveFontSetting(value).css;
-
   const isFontInstalled = (family) => {
     if (!family || GENERIC_FONT_FAMILIES.has(family.toLowerCase())) return true;
     if (!document.fonts || typeof document.fonts.check !== 'function') return true;
@@ -244,6 +240,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = document.getElementById(key + 'Status');
     if (!input || !status) return;
 
+    if (!shared.isFontStack(input.value)) {
+      status.textContent = 'Enter a font family name or a comma-separated list of names (up to 256 characters).';
+      input.classList.add('font-missing');
+      return;
+    }
     const resolvedFont = resolveFontSetting(input.value);
     const { css, preferredFamily } = resolvedFont;
 
@@ -262,7 +263,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const select = fontPresetElements[key];
     if (!input || !select) return;
 
-    const label = formatFontSettingForUi(input.value);
+    if (!shared.isFontStack(input.value)) {
+      select.value = '__custom__';
+      input.hidden = false;
+      return;
+    }
+    const label = resolveFontSetting(input.value).label;
     const preset = fontPresetByLabel.get(normalizeFontLabel(label));
     select.value = preset ? preset.label : label ? '__custom__' : '';
     input.hidden = select.value !== '__custom__';
@@ -355,7 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else item.nextElementSibling.after(item);
       updateOrderButtons();
       (button.disabled ? item.querySelector('button:enabled') : button).focus();
-      saveAndNotify();
+      saveSettings();
     });
 
     playerOrderList.addEventListener('dragstart', (event) => {
@@ -386,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (draggedItem) draggedItem.classList.remove('dragging');
       draggedItem = null;
       updateOrderButtons();
-      saveAndNotify();
+      saveSettings();
     });
   };
 
@@ -431,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (Object.prototype.hasOwnProperty.call(LIVEBOARD_RADIUS_INHERIT_MAP, key)) {
         settings[key] = elements[key].dataset.inherit === '0' ? elements[key].value : '';
       } else if (FONT_INPUT_KEYS.has(key)) {
-        settings[key] = canonicalizeFontSetting(elements[key].value);
+        settings[key] = resolveFontSetting(elements[key].value).label;
       } else {
         settings[key] = elements[key].value;
       }
@@ -442,8 +448,6 @@ document.addEventListener('DOMContentLoaded', () => {
     settings.playerOrderList = getOrderValue();
     return settings;
   };
-
-  const getDefaultSettings = () => ({ ...DEFAULT_SETTINGS });
 
   const refreshControls = (resetDrafts = false) => {
     syncCustomOrderLayoutLock();
@@ -476,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
           elements[key].dataset.inherit = '0';
         }
       } else if (FONT_INPUT_KEYS.has(key)) {
-        elements[key].value = formatFontSettingForUi(settings[key]);
+        elements[key].value = resolveFontSetting(settings[key]).label;
       } else {
         elements[key].value = String(settings[key]);
       }
@@ -510,7 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         return JSON.parse(value);
       } catch (error) {
-        return value.slice(1, -1);
+        throw new Error('Invalid quoted value in preset.');
       }
     }
 
@@ -522,7 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const parseBooleanSetting = (rawValue) => {
-    const normalized = parseQuotedValue(rawValue).trim().toLowerCase();
+    const normalized = rawValue.trim().toLowerCase();
     if (['1', 'true', 'yes', 'on'].includes(normalized)) return true;
     if (['0', 'false', 'no', 'off'].includes(normalized)) return false;
     return null;
@@ -546,431 +550,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return lines.join('\n');
   };
 
-  const parseNumber = (value, fallback) => {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
-  };
-
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-  const parseOpacityPercent = (value, fallbackPercent) => {
-    return clamp(parseNumber(value, fallbackPercent), 0, 100);
-  };
-
-  const parseHexColor = (value) => {
-    if (typeof value !== 'string') return null;
-    let hex = value.trim();
-    if (!hex.startsWith('#')) return null;
-    hex = hex.slice(1);
-
-    if (hex.length === 3 || hex.length === 4) {
-      hex = hex.split('').map((char) => char + char).join('');
-    }
-
-    if (hex.length !== 6 && hex.length !== 8) return null;
-
-    const r = Number.parseInt(hex.slice(0, 2), 16);
-    const g = Number.parseInt(hex.slice(2, 4), 16);
-    const b = Number.parseInt(hex.slice(4, 6), 16);
-    if ([r, g, b].some((channel) => Number.isNaN(channel))) return null;
-    return { r, g, b };
-  };
-
-  const colorWithOpacity = (color, opacityValue, fallbackColor, fallbackOpacityValue = 100) => {
-    const parsedColor = parseHexColor(color) || parseHexColor(fallbackColor);
-    if (!parsedColor) return fallbackColor;
-    const alpha = parseOpacityPercent(opacityValue, fallbackOpacityValue) / 100;
-    return `rgba(${parsedColor.r}, ${parsedColor.g}, ${parsedColor.b}, ${alpha})`;
-  };
-
-  const buildRuntimeCssVariables = (settings) => {
-    const defaults = getDefaultSettings();
-    const vars = shared.getPanelCssVariables(settings);
-    const setVar = (name, value) => {
-      if (value === undefined || value === null || value === '') return;
-      vars[name] = value;
-    };
-    const defaultEvalWidth = parseNumber(defaults.evalBarWidth, 15);
-    const evalWidth = parseNumber(settings.evalBarWidth, defaultEvalWidth);
-    const evalRadius = Math.max(0, parseNumber(settings.evalBarRadius, parseNumber(defaults.evalBarRadius, 0)));
-    const evalMarginLeft = Math.max(0, parseNumber(settings.evalMarginLeft, parseNumber(defaults.evalMarginLeft, 0)));
-    const evalMarginRight = Math.max(0, parseNumber(settings.evalMarginRight, parseNumber(defaults.evalMarginRight, 0)));
-    const evalZeroThickness = Math.max(1, parseNumber(settings.evalZeroThickness, parseNumber(defaults.evalZeroThickness, 7)));
-    const underboardMargin = Math.max(0, parseNumber(settings.underboardMargin, parseNumber(defaults.underboardMargin, 0)));
-    const evalToolsShift = settings.hideEval
-      ? 0
-      : Math.max(0, (evalWidth - defaultEvalWidth) + evalMarginLeft + evalMarginRight);
-
-    const baseSize = parseNumber(settings.profileItemSize, parseNumber(defaults.profileItemSize, 14));
-    const emSize = baseSize / 14;
-    const resolvedNameFont = resolveFontCssValue(settings.nameFont);
-    const resolvedClockFont = resolveFontCssValue(settings.clockFont);
-    const resolvedNameColor = parseHexColor(settings.nameColor);
-    const nameOpacity = parseOpacityPercent(settings.nameOpacity, parseNumber(defaults.nameOpacity, 100)) / 100;
-    const liveboardScale = clamp(parseNumber(settings.liveboardScale, parseNumber(defaults.liveboardScale, 82)), 55, 140) / 100;
-    const liveboardFlagScale = clamp(
-      parseNumber(settings.liveboardFlagScale, parseNumber(defaults.liveboardFlagScale, 100)),
-      60,
-      160
-    ) / 100;
-    const liveboardTextScale = clamp(parseNumber(settings.liveboardTextScale, parseNumber(defaults.liveboardTextScale, 100)), 60, 180) / 100;
-    const liveboardNameScale = clamp(parseNumber(settings.liveboardNameScale, parseNumber(defaults.liveboardNameScale, 100)), 60, 180) / 100;
-    const liveboardTitleScale = clamp(parseNumber(settings.liveboardTitleScale, parseNumber(defaults.liveboardTitleScale, 100)), 60, 180) / 100;
-    const liveboardClockScale = clamp(parseNumber(settings.liveboardClockScale, parseNumber(defaults.liveboardClockScale, 100)), 60, 180) / 100;
-    const liveboardEvalBarWidth = clamp(
-      parseNumber(settings.liveboardEvalBarWidth, parseNumber(defaults.liveboardEvalBarWidth, 4)),
-      1,
-      12
-    );
-    const liveboardEvalBarGap = Math.max(
-      0,
-      parseNumber(settings.liveboardEvalBarGap, parseNumber(defaults.liveboardEvalBarGap, 4))
-    );
-    const liveboardTitleOpacity = parseOpacityPercent(
-      settings.liveboardTitleOpacity,
-      parseNumber(defaults.liveboardTitleOpacity, 100)
-    );
-
-    setVar('--bc-page-bg', settings.pageBgColor || defaults.pageBgColor);
-    setVar('--bc-hide-top-menu', settings.hideHeader ? 'true' : '');
-    setVar('--bc-display-liveboard', settings.hideChat ? 'none' : 'flex');
-    setVar('--bc-display-move-table', settings.hideMoveTable ? 'none' : 'flex');
-    setVar('--bc-display-side', settings.hideSide ? 'none' : 'flex');
-    setVar('--bc-display-main-clocks', settings.hideClocks ? 'none' : 'flex');
-    setVar('--bc-display-liveboard-clocks', settings.hideLiveboardClocks ? 'none' : 'flex');
-    setVar('--bc-display-liveboard-photo', settings.hideLiveboardPhoto ? 'none' : 'block');
-    setVar('--bc-display-liveboard-flag', settings.hideLiveboardFlag ? 'none' : 'inline-block');
-    setVar('--bc-display-underboard', settings.hideUnderboard ? 'none' : 'block');
-    setVar('--bc-display-eval', settings.hideEval ? 'none' : 'block');
-    setVar('--bc-display-board-coords', settings.hideBoardCoords ? 'none' : 'flex');
-    setVar('--bc-display-board-resize-handle', settings.hideBoardResizeHandle ? 'none' : 'initial');
-    setVar('--bc-player-order-gap-12', `${Math.max(0, parseNumber(settings.playerOrderGap12, parseNumber(defaults.playerOrderGap12, 0)))}px`);
-    setVar('--bc-player-order-gap-23', `${Math.max(0, parseNumber(settings.playerOrderGap23, parseNumber(defaults.playerOrderGap23, 6)))}px`);
-    setVar('--bc-player-order-gap-34', `${Math.max(0, parseNumber(settings.playerOrderGap34, parseNumber(defaults.playerOrderGap34, 6)))}px`);
-
-    setVar('--bc-eval-width', `${evalWidth}px`);
-    setVar('--bc-eval-radius', `${evalRadius}px`);
-    setVar('--bc-eval-margin-left', `${evalMarginLeft}px`);
-    setVar('--bc-eval-margin-right', `${evalMarginRight}px`);
-    setVar('--bc-eval-ticks-display', settings.showEvalTicks ? 'block' : 'none');
-    setVar(
-      '--bc-eval-zero-color',
-      colorWithOpacity(settings.evalZeroColor, settings.evalZeroOpacity, defaults.evalZeroColor, defaults.evalZeroOpacity)
-    );
-    setVar('--bc-eval-zero-thickness', `${evalZeroThickness}px`);
-    setVar('--bc-eval-tools-shift', `${evalToolsShift}px`);
-    setVar('--bc-underboard-margin', `${underboardMargin}px`);
-
-    const boardCoordinateScale = clamp(parseNumber(settings.boardCoordinateScale, 100), 100, 200);
-    setVar('--bc-board-coordinate-scale', `${boardCoordinateScale}%`);
-    setVar('--bc-board-radius', `${Math.max(0, parseNumber(settings.boardRadius, parseNumber(defaults.boardRadius, 6)))}px`);
-    setVar('--bc-board-light', settings.boardLightColor || defaults.boardLightColor);
-    setVar('--bc-board-dark', settings.boardDarkColor || defaults.boardDarkColor);
-    setVar('--bc-arrow-primary-color', settings.arrowPrimaryColor || defaults.arrowPrimaryColor);
-    setVar('--bc-arrow-secondary-color', settings.arrowSecondaryColor || defaults.arrowSecondaryColor);
-    setVar('--bc-arrow-tertiary-color', settings.arrowTertiaryColor || defaults.arrowTertiaryColor);
-    setVar('--bc-arrow-quaternary-color', settings.arrowQuaternaryColor || defaults.arrowQuaternaryColor);
-    setVar(
-      '--bc-engine-arrow-color',
-      colorWithOpacity(
-        settings.engineArrowColor,
-        settings.engineArrowOpacity,
-        defaults.engineArrowColor,
-        defaults.engineArrowOpacity
-      )
-    );
-    setVar(
-      '--bc-last-move-color',
-      colorWithOpacity(settings.lastMoveColor, settings.lastMoveOpacity, defaults.lastMoveColor, defaults.lastMoveOpacity)
-    );
-
-    setVar('--bc-display-photo', settings.hidePhoto ? 'none' : 'block');
-    if (settings.hideFlagOption) setVar('--bc-display-flag', 'none');
-    setVar('--bc-display-rating', settings.hideRatingOption ? 'none' : 'inline-flex');
-    setVar('--bc-display-material', settings.hideMaterial ? 'none' : 'flex');
-    if (!settings.hideProfileBg && settings.useCustomProfileBgColor) {
-      setVar('--bc-profile-bg', settings.profileBgColor || defaults.profileBgColor);
-    }
-    setVar('--bc-photo-radius', `${Math.max(0, parseNumber(settings.photoRadius, parseNumber(defaults.photoRadius, 0)))}px`);
-    setVar('--bc-player-margin', `${Math.max(0, parseNumber(settings.playerMargin, parseNumber(defaults.playerMargin, 0)))}px`);
-    const playerProfileHeight = Math.max(
-      45,
-      parseNumber(settings.playerProfileHeight, parseNumber(defaults.playerProfileHeight, 45))
-    );
-    const playerProfileLeftMarginRaw = Math.max(
-      0,
-      parseNumber(settings.playerProfileLeftMargin, parseNumber(defaults.playerProfileLeftMargin, 0))
-    );
-    const playerProfileLeftMargin = settings.hidePhoto && playerProfileLeftMarginRaw === 0 ? 12 : playerProfileLeftMarginRaw;
-    setVar('--bc-player-profile-height', `${playerProfileHeight}px`);
-    setVar('--bc-player-profile-extra-height', `${Math.max(0, playerProfileHeight - 45)}px`);
-    setVar('--bc-player-left-pad', `${playerProfileLeftMargin}px`);
-
-    setVar('--bc-name-font', resolvedNameFont || 'inherit');
-    if (settings.nameFontWeight) setVar('--bc-name-font-weight', settings.nameFontWeight);
-    if (settings.scaleTitle) setVar('--bc-title-size', `${emSize}em`);
-    if (settings.scaleName) setVar('--bc-name-size', `${baseSize}px`);
-    if (settings.scaleRating) setVar('--bc-rating-size', `${emSize * 0.9}em`);
-    if (resolvedNameColor) setVar('--bc-name-color', settings.nameColor);
-    setVar('--bc-name-opacity', String(nameOpacity));
-    setVar(
-      '--bc-title-color',
-      colorWithOpacity(settings.titleColor, settings.titleOpacity, defaults.titleColor, defaults.titleOpacity)
-    );
-    setVar(
-      '--bc-rating-color',
-      colorWithOpacity(settings.ratingColor, settings.ratingOpacity, defaults.ratingColor, defaults.ratingOpacity)
-    );
-
-    setVar('--bc-clock-font', resolvedClockFont || 'inherit');
-    if (settings.clockFontWeight) setVar('--bc-clock-font-weight', settings.clockFontWeight);
-    setVar('--bc-clock-radius', `${Math.max(0, parseNumber(settings.clockRadius, parseNumber(defaults.clockRadius, 3)))}px`);
-    setVar('--bc-clock-border-width', `${Math.max(0, parseNumber(settings.clockBorderWidth, parseNumber(defaults.clockBorderWidth, 0)))}px`);
-    setVar(
-      '--bc-clock-border-color',
-      colorWithOpacity(settings.clockBorderColor, settings.clockBorderOpacity, defaults.clockBorderColor, defaults.clockBorderOpacity)
-    );
-    setVar('--bc-clock-stop-icon-display', settings.hideClockPauseIcon ? 'none' : 'inline-block');
-    setVar(
-      '--bc-clock-white-color',
-      colorWithOpacity(settings.clockWhiteColor, settings.clockWhiteTextOpacity, defaults.clockWhiteColor, defaults.clockWhiteTextOpacity)
-    );
-    setVar(
-      '--bc-clock-white-bg',
-      colorWithOpacity(settings.clockWhiteBgColor, settings.clockWhiteBgOpacity, defaults.clockWhiteBgColor, defaults.clockWhiteBgOpacity)
-    );
-    setVar(
-      '--bc-clock-black-color',
-      colorWithOpacity(settings.clockBlackColor, settings.clockBlackTextOpacity, defaults.clockBlackColor, defaults.clockBlackTextOpacity)
-    );
-    setVar(
-      '--bc-clock-black-bg',
-      colorWithOpacity(settings.clockBlackBgColor, settings.clockBlackBgOpacity, defaults.clockBlackBgColor, defaults.clockBlackBgOpacity)
-    );
-    setVar('--bc-liveboard-scale', String(liveboardScale));
-    setVar('--bc-liveboard-flag-scale', String(liveboardFlagScale));
-    setVar('--bc-liveboard-clock-scale', String(liveboardClockScale));
-    setVar('--bc-liveboard-text-scale', String(liveboardTextScale));
-    setVar('--bc-liveboard-name-scale', String(liveboardNameScale));
-    setVar('--bc-liveboard-title-scale', String(liveboardTitleScale));
-    setVar('--bc-liveboard-eval-width', `${liveboardEvalBarWidth}%`);
-    setVar('--bc-liveboard-eval-gap', `${liveboardEvalBarGap}px`);
-    const resolvedLiveboardNameFont = resolveFontCssValue(settings.liveboardNameFont);
-    const resolvedLiveboardTitleFont = resolveFontCssValue(settings.liveboardTitleFont);
-    const resolvedLiveboardClockFont = resolveFontCssValue(settings.liveboardClockFont);
-    if (resolvedLiveboardNameFont) setVar('--bc-liveboard-name-font', resolvedLiveboardNameFont);
-    if (resolvedLiveboardTitleFont) setVar('--bc-liveboard-title-font', resolvedLiveboardTitleFont);
-    if (settings.useCustomLiveboardBoardColors) {
-      setVar('--bc-liveboard-board-light', settings.liveboardBoardLightColor || defaults.liveboardBoardLightColor);
-      setVar('--bc-liveboard-board-dark', settings.liveboardBoardDarkColor || defaults.liveboardBoardDarkColor);
-    }
-    if (settings.useCustomLiveboardStyle) {
-      if (settings.liveboardNameFontWeight) setVar('--bc-liveboard-name-font-weight', settings.liveboardNameFontWeight);
-      setVar(
-        '--bc-liveboard-title-color',
-        colorWithOpacity(
-          settings.liveboardTitleColor,
-          liveboardTitleOpacity,
-          defaults.liveboardTitleColor,
-          defaults.liveboardTitleOpacity
-        )
-      );
-      if (resolvedLiveboardClockFont) setVar('--bc-liveboard-clock-font', resolvedLiveboardClockFont);
-      if (settings.liveboardClockFontWeight) setVar('--bc-liveboard-clock-font-weight', settings.liveboardClockFontWeight);
-    }
-
-    const liveboardPhotoRadius = String(settings.liveboardPhotoRadius || '').trim() === ''
-      ? NaN
-      : parseNumber(settings.liveboardPhotoRadius, NaN);
-    const liveboardBoardRadius = String(settings.liveboardBoardRadius || '').trim() === ''
-      ? NaN
-      : parseNumber(settings.liveboardBoardRadius, NaN);
-    const liveboardEvalBarRadius = String(settings.liveboardEvalBarRadius || '').trim() === ''
-      ? NaN
-      : parseNumber(settings.liveboardEvalBarRadius, NaN);
-    const liveboardClockRadius = String(settings.liveboardClockRadius || '').trim() === ''
-      ? NaN
-      : parseNumber(settings.liveboardClockRadius, NaN);
-    const liveboardProfileHeight = Math.max(
-      45,
-      parseNumber(settings.liveboardProfileHeight, parseNumber(defaults.liveboardProfileHeight, 45))
-    );
-    const liveboardProfileLeftMarginRaw = Math.max(
-      0,
-      parseNumber(settings.liveboardProfileLeftMargin, parseNumber(defaults.liveboardProfileLeftMargin, 0))
-    );
-    const liveboardProfileLeftMargin =
-      settings.hideLiveboardPhoto && liveboardProfileLeftMarginRaw === 0 ? 12 : liveboardProfileLeftMarginRaw;
-    setVar('--bc-liveboard-player-profile-height', `${liveboardProfileHeight}px`);
-    setVar('--bc-liveboard-player-left-pad', `${liveboardProfileLeftMargin}px`);
-    if (Number.isFinite(liveboardPhotoRadius) && liveboardPhotoRadius >= 0) {
-      setVar('--bc-liveboard-photo-radius', `${liveboardPhotoRadius}px`);
-    }
-    if (Number.isFinite(liveboardBoardRadius) && liveboardBoardRadius >= 0) {
-      setVar('--bc-liveboard-board-radius', `${liveboardBoardRadius}px`);
-    }
-    if (Number.isFinite(liveboardEvalBarRadius) && liveboardEvalBarRadius >= 0) {
-      setVar('--bc-liveboard-eval-radius', `${liveboardEvalBarRadius}px`);
-    }
-    if (Number.isFinite(liveboardClockRadius) && liveboardClockRadius >= 0) {
-      setVar('--bc-liveboard-clock-radius', `${liveboardClockRadius}px`);
-    }
-
-    const targetFlagSize = settings.scaleFlag ? `${emSize}em` : '1em';
-    setVar('--bc-flag-width', targetFlagSize);
-    setVar('--bc-flag-height', targetFlagSize);
-
-    return vars;
-  };
-
-  const buildStandaloneActivationRules = (settings) => {
-    const rules = [];
-    const customOrder = sanitizeOrderValue(settings.playerOrderList);
-
-    if (settings.useCustomBoardColors) {
-      rules.push(`
-.analyse__board.main-board cg-board::before,
-main.analyse.is-relay .analyse__underboard .mini-game.is2d cg-board::before {
-  background-color: var(--bc-board-light, #f0d9b5) !important;
-  background-image: conic-gradient(
-    var(--bc-board-dark, #b58863) 0 25%,
-    var(--bc-board-light, #f0d9b5) 0 50%,
-    var(--bc-board-dark, #b58863) 0 75%,
-    var(--bc-board-light, #f0d9b5) 0
-  ) !important;
-  background-size: 25% 25% !important;
-  background-position: 0 0 !important;
-  background-repeat: repeat !important;
-  filter: none !important;
-  opacity: 1 !important;
-}`);
-    }
-
-    if (settings.useCustomBoardColors || settings.useCustomLiveboardBoardColors) {
-      rules.push(`
-main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic .mini-game__board cg-board::before,
-main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .mini-game__board cg-board::before {
-  background-color: var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) !important;
-  background-image: conic-gradient(
-    var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 25%,
-    var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0 50%,
-    var(--bc-liveboard-board-dark, var(--bc-board-dark, #b58863)) 0 75%,
-    var(--bc-liveboard-board-light, var(--bc-board-light, #f0d9b5)) 0
-  ) !important;
-  background-size: 25% 25% !important;
-  background-position: 0 0 !important;
-  background-repeat: repeat !important;
-  filter: none !important;
-  opacity: 1 !important;
-}`);
-    }
-
-    if (settings.customPlayerOrder) {
-      const order = customOrder;
-      const expandedOrder = expandOrderValue(order.join(','));
-      const orderMap = expandedOrder.reduce((map, item, index) => {
-        map[item] = index + 1;
-        return map;
-      }, {});
-      const gapMap = expandedOrder.reduce((map, item, index) => {
-        map[item] = index === 0 ? '0' : `var(--bc-player-order-gap-${index}${index + 1}, 6px)`;
-        return map;
-      }, {});
-      const untitledNameGap = gapMap.title || '0';
-
-      rules.push(`
-.analyse__board.main-board .relay-board-player .info-split {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 0 !important;
-  flex-wrap: nowrap !important;
-  height: auto !important;
-  min-height: 0 !important;
-  align-self: center !important;
-}
-.analyse__board.main-board .relay-board-player .info-split > div,
-.analyse__board.main-board .relay-board-player .info-split .info-secondary {
-  display: contents !important;
-}
-.analyse__board.main-board .relay-board-player .info-split .utitle {
-  order: ${orderMap.title};
-  margin-inline-start: ${gapMap.title || '0'} !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  line-height: 1.12 !important;
-}
-.analyse__board.main-board .relay-board-player .info-split .name {
-  order: ${orderMap.name};
-  margin-inline-start: ${gapMap.name || '0'} !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  line-height: 1.15 !important;
-}
-.analyse__board.main-board .relay-board-player .info-split:not(:has(.utitle)) .name {
-  margin-inline-start: ${untitledNameGap} !important;
-}
-.analyse__board.main-board .relay-board-player .info-split .mini-game__flag {
-  order: ${orderMap.flag};
-  margin-inline-start: ${gapMap.flag || '0'} !important;
-  margin-inline-end: 0 !important;
-  width: calc(var(--bc-flag-width, 1em) * 0.9) !important;
-  height: calc(var(--bc-flag-height, 1em) * 0.9) !important;
-  transform: none !important;
-  vertical-align: middle !important;
-}
-.analyse__board.main-board .relay-board-player .info-split .elo {
-  order: ${orderMap.rating};
-  margin-inline-start: ${gapMap.rating || '0'} !important;
-  display: var(--bc-display-rating, inline-flex) !important;
-  align-items: center !important;
-  line-height: 1.12 !important;
-  font-size: var(--bc-rating-size, 0.9em) !important;
-}
-.analyse__board.main-board .relay-board-player .info-split .bc-order-rating {
-  display: var(--bc-display-rating, inline-flex) !important;
-}`);
-    } else if (settings.playerInfoLayout === 'inline') {
-      rules.push(`
-.analyse__board.main-board .relay-board-player .info-split {
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  height: auto !important;
-  min-height: 0 !important;
-  align-self: center !important;
-}
-.analyse__board.main-board .relay-board-player .info-split > div {
-  display: flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-}
-.analyse__board.main-board .relay-board-player .info-secondary {
-  align-items: center !important;
-}
-.analyse__board.main-board .relay-board-player .mini-game__flag {
-  transform: none !important;
-  vertical-align: middle !important;
-}`);
-    }
-
-    if (settings.hideProfileBg) {
-      rules.push(`
-.relay-board-player,
-.relay-board-player::before {
-  background: transparent !important;
-  box-shadow: none !important;
-}
-.relay-board-player::before {
-  display: none !important;
-}`);
-    }
-
-    return rules.join('\n\n');
-  };
-
   const getContentCssText = async () => {
     if (cachedContentCssText !== null) return cachedContentCssText;
     const response = await fetch(chrome.runtime.getURL('content.css'));
@@ -983,9 +562,9 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
 
   const buildStandaloneCssExportText = async (settings) => {
     const baseCssText = await getContentCssText();
-    const vars = buildRuntimeCssVariables(settings);
-    const activationRules = buildStandaloneActivationRules(settings);
+    const vars = globalThis.LiBroadcastStyles.buildStyleVariables(shared.normalizeSettings(settings));
     const rootVarLines = Object.keys(vars)
+      .filter(key => vars[key] !== '')
       .sort()
       .map((key) => `  ${key}: ${vars[key]};`);
 
@@ -993,19 +572,15 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
       '/* LiBroadcastEditor Standalone CSS Export */',
       `/* Generated: ${new Date().toISOString()} */`,
       '/* This file can be imported directly into Stylus. */',
-      '@-moz-document domain("lichess.org") {',
+      '@-moz-document url-prefix("https://lichess.org/broadcast/") {',
       ':root {',
       ...rootVarLines,
       '}',
       '',
-      baseCssText.trim()
+      baseCssText.trim(),
+      '}',
+      ''
     ];
-
-    if (activationRules) {
-      lines.push('', activationRules);
-    }
-
-    lines.push('}', '');
     return lines.join('\n');
   };
 
@@ -1036,14 +611,11 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
         continue;
       }
 
-      if (key in elements && elements[key].type === 'checkbox') {
-        const boolValue = parseBooleanSetting(rawValue);
-        if (boolValue !== null) parsed[key] = boolValue;
-      } else if (key === 'playerOrderList') {
-        parsed[key] = sanitizeOrderValue(parseQuotedValue(rawValue)).join(',');
-      } else {
-        parsed[key] = parseQuotedValue(rawValue);
-      }
+      const value = parseQuotedValue(rawValue);
+      const typed = typeof DEFAULT_SETTINGS[key] === 'boolean' ? parseBooleanSetting(value) : value;
+      const normalized = shared.normalizeSetting(key, typed);
+      if (normalized === undefined) throw new Error(`Invalid value for ${key}. Previous settings kept.`);
+      parsed[key] = normalized;
 
       match = declarationRegex.exec(cssText);
     }
@@ -1058,11 +630,16 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
 
     const mergedSettings = { ...collectSettingsFromUi(), ...importedSettings };
     applySettingsToUi(mergedSettings);
-    saveAndNotify();
+    saveSettings();
   };
 
   const handleCssImportFile = (file) => {
     if (!file) return;
+    if (file.size > 128 * 1024) {
+      showPresetFeedback('Preset files must be 128 KiB or smaller.', true);
+      importCssFileInput.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -1081,58 +658,66 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
     reader.readAsText(file);
   };
 
-  const STORAGE_KEYS = [...Object.keys(elements), 'playerOrderList'];
-
-  const notifyActiveTab = (settings, showLiveboardEvaluation) => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const queryError = getRuntimeError('The active tab could not be queried.');
-      if (queryError) {
-        reportBoundaryError('tabs.query', queryError);
-        return;
-      }
-
-      const activeTab = tabs[0];
-      if (!activeTab || activeTab.id === undefined) return;
-
-      chrome.tabs.sendMessage(activeTab.id, { action: 'updateStyles', settings, showLiveboardEvaluation }, () => {
-        const messageError = getRuntimeError('Updated settings could not be sent to the active tab.');
-        if (!messageError) return;
-        if (messageError.message.includes('Receiving end does not exist')) return;
-        if (messageError.message.includes('The message port closed before a response was received')) return;
-        reportBoundaryError('tabs.sendMessage', messageError);
-      });
-    });
-  };
-
   let editRevision = 0;
+  let lastSubmitted = {};
+  const writeRevisions = new Map();
+  const failedKeys = new Set();
+  let writesInFlight = 0;
   let pendingWrite = null;
   let writeTimer;
+
+  const updateWriteStatus = () => {
+    if (failedKeys.size) setSaveStatus('error', 'Could not save settings');
+    else if (!pendingWrite && !writesInFlight) setSaveStatus('ready', 'Changes saved locally');
+  };
 
   const flushStorageWrite = () => {
     if (!pendingWrite) return;
     clearTimeout(writeTimer);
-    const { settings, revision, showLiveboardEvaluation } = pendingWrite;
+    writeTimer = undefined;
+    const { settings, revision } = pendingWrite;
     pendingWrite = null;
-    chrome.storage.sync.set(settings, () => {
+    const changes = {};
+    for (const [key, value] of Object.entries(settings)) {
+      if (lastSubmitted[key] === value) continue;
+      changes[key] = value;
+      writeRevisions.set(key, revision);
+    }
+    if (!Object.keys(changes).length) {
+      updateWriteStatus();
+      return;
+    }
+    Object.assign(lastSubmitted, changes);
+    writesInFlight++;
+    chrome.storage.local.set(changes, () => {
+      writesInFlight--;
       const error = getRuntimeError('Settings could not be saved.');
-      if (revision !== editRevision) return;
-      if (error) {
-        reportBoundaryError('storage.sync.set', error, 'Could not save settings');
-        return;
+      for (const key of Object.keys(changes)) {
+        if (writeRevisions.get(key) !== revision) continue;
+        if (error) {
+          delete lastSubmitted[key];
+          failedKeys.add(key);
+        } else {
+          failedKeys.delete(key);
+        }
       }
-      setSaveStatus('ready', 'Changes saved');
-      notifyActiveTab(settings, showLiveboardEvaluation);
+      if (error) reportBoundaryError('storage.local.set', error);
+      updateWriteStatus();
     });
   };
 
-  const saveAndNotify = ({ debounceStorageWrite = false, showLiveboardEvaluation = false } = {}) => {
+  const saveSettings = ({ throttle = false } = {}) => {
+    for (const key of FONT_INPUT_KEYS) {
+      if (!shared.isFontStack(elements[key].value)) {
+        setSaveStatus('invalid', 'Check the custom font name');
+        return;
+      }
+    }
     const settings = refreshControls();
-    pendingWrite = { settings, revision: ++editRevision, showLiveboardEvaluation };
-    clearTimeout(writeTimer);
+    pendingWrite = { settings, revision: ++editRevision };
     setSaveStatus('saving', 'Saving…');
-    if (debounceStorageWrite) {
-      notifyActiveTab(settings, showLiveboardEvaluation);
-      writeTimer = setTimeout(flushStorageWrite, STORAGE_WRITE_DEBOUNCE_MS);
+    if (throttle) {
+      writeTimer ??= setTimeout(flushStorageWrite, STORAGE_WRITE_INTERVAL_MS);
     } else {
       flushStorageWrite();
     }
@@ -1159,39 +744,38 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
         input.dataset.inherit = '1';
       }
       input.focus();
-      saveAndNotify();
+      saveSettings();
     });
     label.append(button);
     inheritButtons.set(key, button);
   }
 
-  const loadStoredSettings = () => {
+  const loadStoredSettings = async () => {
     setSaveStatus('loading', 'Loading settings…');
-    chrome.storage.sync.get(STORAGE_KEYS, (result) => {
-      const error = getRuntimeError('Stored settings could not be loaded.');
-      if (error) {
-        reportBoundaryError('storage.sync.get', error, 'Could not load saved settings');
-        return;
-      }
-      applySettingsToUi({ ...getDefaultSettings(), ...result });
-      setSaveStatus('ready', 'Saves automatically');
+    try {
+      applySettingsToUi(await globalThis.LiBroadcastStorage.readAppearance());
+      lastSubmitted = collectSettingsFromUi();
+      setSaveStatus('ready', 'Saves in this browser profile');
       settingsContent.inert = false;
       initElementPicker(revealSettings);
-    });
+    } catch (error) {
+      reportBoundaryError('load-settings', error, 'Could not load saved settings');
+    }
   };
   retryStorage.addEventListener('click', () => {
     if (settingsContent.inert) loadStoredSettings();
-    else saveAndNotify();
+    else saveSettings();
   });
   loadStoredSettings();
 
   resetButton.addEventListener('click', () => {
     elements.profileItemSize.value = DEFAULT_SETTINGS.profileItemSize;
-    saveAndNotify();
+    saveSettings();
   });
 
   for (const [key, select] of Object.entries(fontPresetElements)) {
     const input = elements[key];
+    input.maxLength = 256;
     input.addEventListener('input', () => updateFontUi(key));
     input.addEventListener('change', () => {
       syncFontPresetSelection(key);
@@ -1207,7 +791,7 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
       input.value = select.value;
       input.hidden = true;
       updateFontUi(key);
-      saveAndNotify();
+      saveSettings();
     });
   }
 
@@ -1223,11 +807,10 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
 
   for (const key in elements) {
     const input = elements[key];
-    const showLiveboardEvaluation = key === 'liveboardEvalBarWidth';
-    input.addEventListener('change', () => saveAndNotify({ showLiveboardEvaluation }));
+    input.addEventListener('change', () => saveSettings());
     if (['text', 'number', 'range', 'color'].includes(input.type)) {
       input.addEventListener('input', () => {
-        saveAndNotify({ debounceStorageWrite: true, showLiveboardEvaluation });
+        saveSettings({ throttle: true });
       });
     }
   }
@@ -1281,8 +864,8 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic .
   });
   resetDialog.addEventListener('close', () => {
     if (resetDialog.returnValue !== 'reset') return;
-    applySettingsToUi(getDefaultSettings());
-    saveAndNotify();
+    applySettingsToUi(DEFAULT_SETTINGS);
+    saveSettings();
     showPresetFeedback('Default settings restored.');
   });
 

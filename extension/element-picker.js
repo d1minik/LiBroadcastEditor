@@ -154,6 +154,7 @@
     }, options);
 
     overlay.addEventListener('click', async event => {
+      if (!event.isTrusted) return;
       if (event.target.closest('.bc-picker-bar')) return;
       event.preventDefault();
       event.stopPropagation();
@@ -175,15 +176,23 @@
     }, options);
   }
 
+  window.navigation?.addEventListener('currententrychange', () => {
+    if (location.href.startsWith('https://lichess.org/broadcast/')) return;
+    stopPicking?.(false);
+    dismissNotice?.();
+    selection = undefined;
+  });
+
   chrome.runtime.onMessage.addListener((request, sender, respond) => {
-    if (request.action === 'bc-picker:start') {
-      if (!document.querySelector(broadcast)) {
+    if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL('popup.html')) return;
+    if (request?.action === 'bc-picker:start') {
+      if (!location.href.startsWith('https://lichess.org/broadcast/') || !document.querySelector(broadcast)) {
         respond({ ok: false });
         return;
       }
       startPicking();
       respond({ ok: true });
-    } else if (request.action === 'bc-picker:take') {
+    } else if (request?.action === 'bc-picker:take') {
       stopPicking?.(false);
       dismissNotice?.();
       respond(selection ?? null);

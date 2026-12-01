@@ -4,6 +4,8 @@
 !/LICENSE
 !/extension/
 !/releases/
+!/tests/
+!/tools/
 
 # OS files
 .DS_Store

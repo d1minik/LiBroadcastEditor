@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
   "name": "LiBroadcastEditor",
-  "version": "2.3",
+  "version": "2.4",
   "description": "Customize Lichess broadcast pages visually with LiBroadcastEditor.",
   "permissions": [
     "storage"
   ],
-  "host_permissions": [
-    "*://lichess.org/broadcast/*"
-  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
   "background": {
     "service_worker": "element-picker-worker.js"
   },
@@ -18,10 +18,12 @@
   "content_scripts": [
     {
       "matches": [
-        "*://lichess.org/broadcast/*"
+        "https://lichess.org/broadcast/*"
       ],
       "js": [
         "shared.js",
+        "storage.js",
+        "styles.js",
         "content.js",
         "element-picker.js"
       ],
@@ -29,15 +31,6 @@
         "content.css",
         "element-picker.css"
       ]
-    },
-    {
-      "matches": [
-        "*://lichess.org/broadcast/*"
-      ],
-      "js": [
-        "liveboard-evaluation.js"
-      ],
-      "world": "MAIN"
     }
   ]
 }
