@@ -216,7 +216,6 @@ main { min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: conta
 .page-heading h2, dialog h2 { font-size: 24px; line-height: 1.18; letter-spacing: -.032em; }
 .page-heading p { max-width: 48ch; margin-top: 5px; color: var(--secondary); font-size: 12px; line-height: 1.5; text-wrap: pretty; }
 .page-heading.with-preview { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; margin-bottom: 12px; }
-.with-preview p { max-width: 28ch; }
 .layout-preview { width: 124px; text-align: center; }
 .layout-preview figcaption { margin-top: 3px; color: var(--muted); font-size: 10px; }
 .mini-page {

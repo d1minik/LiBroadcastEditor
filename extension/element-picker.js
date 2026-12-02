@@ -20,7 +20,7 @@
     ['name', 'Player name', `${mainBoard} ${player} .name`],
     ['flag', 'Player flag', `${mainBoard} ${player} .mini-game__flag`],
     ['rating', 'Player rating', `${mainBoard} ${player} .elo`],
-    ['material', 'Captured pieces', `${mainBoard} ${player} .material`],
+    ['material', 'Material difference', `${mainBoard} ${player} .material`],
     ['player', 'Player profile', `${mainBoard} ${player}`],
     ['eval', 'Evaluation bar', `${broadcast} .eval-gauge`],
     ['board', 'Main board', `${mainBoard} .cg-wrap`],

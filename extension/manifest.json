@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "LiBroadcastEditor",
-  "version": "2.4",
-  "description": "Customize Lichess broadcast pages visually with LiBroadcastEditor.",
+  "version": "2.4.1",
+  "description": "Adjust board colors, player bars, clocks and layout on Lichess broadcasts.",
   "permissions": [
     "storage"
   ],

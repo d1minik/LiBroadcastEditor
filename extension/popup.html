@@ -57,10 +57,7 @@
     <main id="settingsContent" inert>
       <section class="tab-panel" id="panel-globalLayout" data-tab-panel="globalLayout" role="tabpanel" aria-labelledby="tab-globalLayout">
         <header class="page-heading with-preview">
-          <div>
-            <h2>Broadcast layout</h2>
-            <p>Choose which parts of the page appear around the main board.</p>
-          </div>
+          <h2>Broadcast layout</h2>
           <figure class="layout-preview" aria-label="Schematic of your broadcast layout">
             <div class="mini-page" aria-hidden="true">
               <div class="mini-header"><i></i><b data-preview="hideHeader"></b></div>
@@ -137,10 +134,7 @@
 
       <section class="tab-panel" id="panel-boardEval" data-tab-panel="boardEval" role="tabpanel" aria-labelledby="tab-boardEval" hidden>
         <header class="page-heading">
-          <div>
-            <h2>Main board</h2>
-            <p>Style the playing surface, move highlights and evaluation bar.</p>
-          </div>
+          <h2>Main board</h2>
         </header>
         <section class="settings-group primary-fields">
           <h3>Board surface</h3>
@@ -317,10 +311,7 @@
 
       <section class="tab-panel" id="panel-playerProfile" data-tab-panel="playerProfile" role="tabpanel" aria-labelledby="tab-playerProfile" hidden>
         <header class="page-heading">
-          <div>
-            <h2>Player profiles</h2>
-            <p>Choose what appears beside each player’s name on the main board.</p>
-          </div>
+          <h2>Player profiles</h2>
         </header>
         <section class="settings-group primary-fields">
           <h3>Show on player bars</h3>
@@ -550,10 +541,7 @@
 
       <section class="tab-panel" id="panel-clockSettings" data-tab-panel="clockSettings" role="tabpanel" aria-labelledby="tab-clockSettings" hidden>
         <header class="page-heading">
-          <div>
-            <h2>Player clocks</h2>
-            <p>Adjust the clocks above and below the main board.</p>
-          </div>
+          <h2>Player clocks</h2>
         </header>
         <section class="settings-group primary-fields">
           <h3>Clock display</h3>
@@ -690,7 +678,7 @@
         <header class="page-heading">
           <div>
             <h2>Liveboard</h2>
-            <p>Style the mini boards and their player bars.</p>
+            <p>These settings apply to the liveboard in chat and the standalone multiboard.</p>
           </div>
         </header>
         <section class="settings-group primary-fields">
@@ -753,9 +741,9 @@
             <div class="setting-row">
               <div class="row-label">
                 <label for="liveboardEvalBarWidth">Evaluation bar width</label>
-                <small>Enable evaluation bars on Lichess to see this setting.</small>
+                <small id="liveboardEvalWidthHint">Applies when evaluation bars are enabled on Lichess.</small>
               </div>
-              <input type="range" id="liveboardEvalBarWidth" data-setting="liveboardEvalBarWidth" min="1" max="12" data-unit="%">
+              <input type="range" id="liveboardEvalBarWidth" data-setting="liveboardEvalBarWidth" min="1" max="12" data-unit="%" aria-describedby="liveboardEvalWidthHint">
             </div>
           </div>
         </details>
@@ -949,7 +937,7 @@
         <header class="page-heading">
           <div>
             <h2>Presets &amp; export</h2>
-            <p>Save a copy of your settings or apply a saved look.</p>
+            <p>Use a preset to copy your settings to another browser profile.</p>
           </div>
         </header>
         <p id="presetFeedback" class="action-feedback" role="status"></p>
@@ -983,7 +971,7 @@
           <div class="group-body">
             <button type="button" class="file-action reset-action" id="resetAllSettings" data-search-label="Reset all settings">
               <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#restore"></use></svg>
-              <span><strong>Reset all settings</strong><small>Restore the original look across every section.</small></span>
+              <span><strong>Reset all settings</strong><small>Use the extension’s defaults for all broadcasts in this profile.</small></span>
               <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-right"></use></svg>
             </button>
           </div>

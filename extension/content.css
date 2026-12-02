@@ -1,11 +1,9 @@
 /* Broadcast controls are mounted dynamically, including on same-document navigation. */
 @scope (:root:not(.bc-outside-broadcast):has(main.analyse.is-relay)) {
-/* Global Overrides */
 body {
     background: var(--bc-page-bg, #161512) !important;
 }
 
-/* Visibility Overrides */
 /* Query the same settings container for the header and its descendants. */
 :scope {
     container-name: bc-settings;
@@ -690,9 +688,6 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
 
 .relay-board-player .name {
     font-size: var(--bc-name-size, inherit) !important;
-}
-
-.relay-board-player .name {
     color: var(--bc-name-color, inherit) !important;
     opacity: var(--bc-name-opacity, 1) !important;
     font-family: var(--bc-name-font, inherit) !important;
@@ -1104,11 +1099,6 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .elo {
     display: none !important;
 }
 
-main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .bc-order-rating,
-main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .bc-order-rating {
-    display: none !important;
-}
-
 main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .analyse__clock,
 main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .analyse__clock {
     display: var(--bc-display-liveboard-clocks, flex) !important;
@@ -1143,7 +1133,7 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile.relay-boa
     background: var(--bc-clock-white-bg, inherit) !important;
 }
 
-/* Standalone Multiboard Page (WS2) */
+/* Standalone multiboard */
 :scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic {
     display: flex !important;
     flex-direction: column !important;
