@@ -582,7 +582,7 @@ main.analyse.is-relay {
 
 .analyse__board.main-board square.last-move,
 main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
-    background-color: var(--bc-last-move-color, rgba(155, 199, 0, 0.41)) !important;
+    background-color: var(--bc-last-move-color, rgba(148, 148, 148, 0.74)) !important;
 }
 
 /* Eval Bar */
