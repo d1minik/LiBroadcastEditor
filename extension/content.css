@@ -86,6 +86,22 @@ main.analyse.is-relay .mchat-mod {
     overflow: visible !important;
 }
 
+/* Lichess sizes this panel for its native player rows. */
+main.analyse.is-relay :is(.mchat, .mchat-mod):has(> .mchat__content.liveboard) {
+    max-height: none !important;
+}
+
+@container bc-settings not style(--bc-display-liveboard: none) {
+    .relay-tour__side:has(> :is(.mchat, .mchat-mod) > .mchat__content.liveboard) {
+        overflow-y: auto;
+    }
+
+    main.analyse.is-relay:has(:is(.mchat, .mchat-mod) > .mchat__content.liveboard)
+        .relay-admin__container > .study__side {
+        display: none !important;
+    }
+}
+
 /* Flat Surface Overrides */
 main.analyse.is-relay .box::before,
 main.analyse.is-relay .relay-board-player::before {
@@ -147,10 +163,6 @@ main.analyse.is-relay .mchat-mod + .vertical-resize {
 .analyse__controls {
     display: var(--bc-display-move-table, flex) !important;
     margin-left: var(--bc-eval-tools-shift, 0px) !important;
-}
-
-.relay-tour__side, .study__side {
-    display: var(--bc-display-side, flex) !important;
 }
 
 /* Scope each broadcast panel's palette to its own surface. */
@@ -333,6 +345,10 @@ main.analyse.is-relay {
 }
 
 @container bc-settings style(--bc-display-side: none) {
+    .relay-tour__side, .study__side {
+        display: none !important;
+    }
+
     main.analyse.is-relay .relay-tour__side:has(> :is(.mchat, .mchat-mod)) {
         display: var(--bc-display-liveboard, flex) !important;
 
