@@ -11,6 +11,10 @@
 <main class="analyse is-relay">
   <aside class="relay-tour__side">
     <section class="mchat">
+      <div class="mchat__tabs" role="tablist">
+        <button class="mchat__tab discussion" role="tab">Chat room</button>
+        <button class="mchat__tab liveboard" role="tab">Liveboard</button>
+      </div>
       <div class="mchat__content liveboard">
         <div class="chat-liveboard">
           <div class="mini-game__board"></div>
@@ -27,32 +31,57 @@
 
 <script>
   const chat = document.querySelector('.mchat');
-  const content = chat.firstElementChild;
+  const content = chat.querySelector('.mchat__content');
+  const chatTab = chat.querySelector('.mchat__tab.discussion');
+  const boardTab = chat.querySelector('.mchat__tab.liveboard');
   const sidebar = document.querySelector('.relay-tour__side');
   const members = document.querySelector('.study__side');
   const player = document.getElementById('player');
   const result = document.getElementById('result');
   const bottom = element => element.getBoundingClientRect().bottom;
+  const visible = element => element.getClientRects().length > 0;
 
   function check(condition, message) {
-    if (!condition) throw new Error(message);
+    if (!condition) {
+      result.textContent = message;
+      throw new Error(message);
+    }
   }
 
   try {
     check(bottom(chat) >= bottom(player), 'The lower player bar overflows the liveboard');
-    check(!members.getClientRects().length, 'The members panel is visible on the liveboard');
+    check(visible(player) && !visible(chatTab) && !visible(boardTab), 'The board must appear without tabs');
+    check(!visible(members), 'The members panel is visible on the liveboard');
     check(getComputedStyle(sidebar).overflowY === 'auto', 'The short sidebar cannot be scrolled');
     sidebar.scrollTop = sidebar.scrollHeight;
     check(bottom(player) <= bottom(sidebar) + 1, 'The lower player bar is clipped');
 
     content.classList.replace('liveboard', 'discussion');
-    check(members.getClientRects().length, 'The members panel is hidden on the chat tab');
-    check(getComputedStyle(members).display === 'block', 'The extension overrides the native members layout');
+    check(!visible(chat) && !visible(members), 'The chat or members panel appears before the liveboard loads');
 
-    content.classList.replace('discussion', 'liveboard');
+    document.documentElement.style.setProperty('--bc-standalone-liveboard-tab', 'flex');
+    check(visible(boardTab) && !visible(chatTab) && !visible(content), 'Standalone CSS must only offer Liveboard');
     document.documentElement.style.setProperty('--bc-display-liveboard', 'none');
-    check(members.getClientRects().length, 'Hiding the liveboard also hides the members panel');
-    result.textContent = 'Passed';
+    check(!visible(chat) && !visible(members), 'A hidden liveboard exposes a sidebar control');
+    document.documentElement.style.removeProperty('--bc-display-liveboard');
+    boardTab.remove();
+    check(!visible(chat), 'A broadcast without a liveboard exposes the chat');
+
+    // At a broadcast URL the installed extension also drives the native tab.
+    if (location.pathname.startsWith('/broadcast/')) {
+      document.documentElement.style.removeProperty('--bc-standalone-liveboard-tab');
+      chatTab.parentElement.append(boardTab);
+      result.textContent = 'Waiting for the extension to open the liveboard';
+      boardTab.addEventListener('click', () => {
+        check(!visible(chatTab) && !visible(content), 'Chat appears during activation');
+        boardTab.classList.add('mchat__tab-active');
+        content.classList.replace('discussion', 'liveboard');
+        check(visible(player) && !visible(boardTab), 'The native board did not open');
+        result.textContent = 'Passed';
+      }, { once: true });
+    } else {
+      result.textContent = 'Passed';
+    }
   } catch (error) {
     result.textContent = error.message;
     throw error;

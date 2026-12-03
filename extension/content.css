@@ -56,8 +56,27 @@ body {
     }
 }
 
-.mchat, .mchat-mod {
-    display: var(--bc-display-liveboard, flex) !important;
+main.analyse.is-relay :is(.mchat, .mchat-mod) {
+    display: none !important;
+
+    &:has(> .mchat__content.liveboard) {
+        display: var(--bc-display-liveboard, flex) !important;
+        & > .mchat__tabs { display: none !important; }
+    }
+
+    /* A CSS-only export can offer the native Liveboard tab before the board is mounted. */
+    &:not(:has(> .mchat__content.liveboard)):has(> .mchat__tabs > button.mchat__tab.liveboard[role="tab"]) {
+        display: var(--bc-display-liveboard, var(--bc-standalone-liveboard-tab, none)) !important;
+    }
+
+    & > :not(.mchat__tabs, .mchat__content.liveboard),
+    & > .mchat__tabs > :not(button.mchat__tab.liveboard[role="tab"]) {
+        display: none !important;
+    }
+}
+
+main.analyse.is-relay :is(.relay-admin__container, .chat__members) {
+    display: none !important;
 }
 
 .mchat .mchat__content.liveboard,
@@ -94,11 +113,6 @@ main.analyse.is-relay :is(.mchat, .mchat-mod):has(> .mchat__content.liveboard) {
 @container bc-settings not style(--bc-display-liveboard: none) {
     .relay-tour__side:has(> :is(.mchat, .mchat-mod) > .mchat__content.liveboard) {
         overflow-y: auto;
-    }
-
-    main.analyse.is-relay:has(:is(.mchat, .mchat-mod) > .mchat__content.liveboard)
-        .relay-admin__container > .study__side {
-        display: none !important;
     }
 }
 

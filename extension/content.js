@@ -5,6 +5,7 @@
   const mainBoardSelector = '.analyse__board.main-board';
   const pieceTypes = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
   const renderedGames = new Map();
+  const liveboardRequests = new WeakMap();
   let settings = shared.DEFAULT_SETTINGS;
   let frame = 0;
   let initialChanges = {};
@@ -191,6 +192,24 @@
     renderedGames.set(game, { kind, rows, views });
   }
 
+  function selectLiveboard(main) {
+    const panels = main.querySelectorAll(':is(:scope, :scope > .relay-tour__side) > section:is(.mchat, .mchat-mod)');
+    for (const panel of panels) {
+      const tab = panel.querySelector(':scope > .mchat__tabs[role="tablist"] > button.mchat__tab.liveboard[role="tab"]');
+      if (!tab || tab.form || tab.matches(':disabled, [aria-disabled="true"]')) continue;
+      const content = panel.querySelector(':scope > .mchat__content');
+      if (settings.hideChat || !content || content.classList.contains('liveboard') ||
+          tab.matches('.mchat__tab-active, [aria-selected="true"]')) {
+        liveboardRequests.delete(tab);
+      } else if (liveboardRequests.get(tab) !== content) {
+        // Lichess mounts the board when this tab opens. Request it once per view.
+        liveboardRequests.set(tab, content);
+        tab.click();
+        scheduleLayout();
+      }
+    }
+  }
+
   function syncLayout() {
     frame = 0;
     // The observer watches Lichess redraws. Our own class and mirror updates
@@ -203,6 +222,7 @@
       root.classList.toggle('bc-multiboard-page', Boolean(standalone));
       const games = new Set();
       if (main) {
+        if (initialChanges === null) selectLiveboard(main);
         for (const profile of main.querySelectorAll(mainBoardSelector + ' .relay-board-player')) {
           syncFlag(profile, profile.querySelector('.info-split'), 'bc-mainboard-auto-hide-flag', settings.hideFlagOption);
         }
@@ -216,7 +236,7 @@
     } finally {
       if (onBroadcastPath()) observer.observe(document.body, {
         subtree: true, childList: true, characterData: true, attributes: true,
-        attributeFilter: ['class', 'src', 'title', 'data-bot']
+        attributeFilter: ['class', 'src', 'title', 'data-bot', 'disabled', 'aria-disabled', 'aria-selected']
       });
     }
   }
