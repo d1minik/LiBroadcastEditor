@@ -61,6 +61,43 @@
     return image?.complete && image.naturalWidth && image.naturalHeight ? image : null;
   }
 
+  function exportPortraits() {
+    const main = onBroadcastPath() && document.querySelector(broadcast);
+    const game = main && main.querySelector('.chat-liveboard .mini-game');
+    if (!game) return [];
+    const chapter = Array.from(game.classList).find(name => name.startsWith('liveboard-chapter-'))?.slice('liveboard-chapter-'.length);
+    if (!/^[a-zA-Z0-9]{8}$/.test(chapter || '')) return [];
+    const names = Array.from(game.querySelectorAll(':scope > .mini-game__player .mini-game__user .name'), playerName);
+    if (names.length !== 2 || names[0] === names[1]) return [];
+    const orientation = game.querySelector('.mini-game__board .cg-wrap')?.classList;
+    if (!orientation?.contains('orientation-white') && !orientation?.contains('orientation-black')) return [];
+    const bottomColor = orientation.contains('orientation-white') ? 'white' : 'black';
+    const portraits = [];
+    for (const profile of mainProfiles(game, main)) {
+      const link = profile.querySelector('a.name:is(.relay-player-white, .relay-player-black)');
+      const player = link?.hash.match(/^#players\/([1-9]\d{0,14})$/)?.[1];
+      const photo = loadedImage(profile.querySelector('img.relay-board-player__photo'));
+      if (!photo || !player || link.origin !== location.origin) continue;
+      const color = link.classList.contains('relay-player-white') ? 'white' : 'black';
+      if (names[color === bottomColor ? 1 : 0] !== playerName(link)) continue;
+      let source;
+      try {
+        source = displayImage(photo, '').toDataURL('image/png');
+      } catch (error) {
+        // Cross-origin portraits may be displayed but cannot be read back as pixels.
+        if (error.name !== 'SecurityError' || !shared.isLichessPortraitUrl(photo.currentSrc)) continue;
+        source = photo.currentSrc;
+      }
+      portraits.push({ chapter, player, color, source });
+    }
+    return portraits;
+  }
+
+  chrome.runtime.onMessage.addListener((request, sender, respond) => {
+    if (request?.action === 'bc-export:portraits' && sender.id === chrome.runtime.id &&
+        sender.url === chrome.runtime.getURL('popup.html')) respond(exportPortraits());
+  });
+
   function readPlayer(row, profiles) {
     const user = row.querySelector('.mini-game__user');
     const name = playerName(user?.querySelector('.name'));
@@ -124,7 +161,8 @@
       if (data.score) material.append(element('score', '', data.score));
       profile.append(material);
     }
-    const clock = data.clock ? element('div', 'analyse__clock ' + (top ? 'top' : 'bottom')) : null;
+    // The profile already identifies the side. Lichess also uses .top for a moderator toolbar.
+    const clock = data.clock ? element('div', 'analyse__clock') : null;
     if (clock) profile.append(clock);
     wrap.append(profile);
     return { wrap, profile, info, clock };

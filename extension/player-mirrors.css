@@ -1,0 +1,400 @@
+/* Player profiles created by the extension content script. */
+@scope (:root:not(.bc-outside-broadcast):has(main.analyse.is-relay)) {
+.analyse__board.main-board .relay-board-player.bc-mainboard-auto-hide-flag {
+    --bc-after-flag-gap: 0px;
+    & .mini-game__flag { display: none !important; }
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic,
+main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: 100% !important;
+    overflow: visible !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player,
+main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player.bc-liveboard-source-bottom,
+main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player.bc-liveboard-source-bottom {
+    display: none !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player.bc-liveboard-stage > .mini-game__user,
+main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player.bc-liveboard-stage > .mini-game__user {
+    display: none !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player .mini-game__clock,
+main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player .mini-game__clock {
+    display: none !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player good,
+main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player bad,
+main.analyse.is-relay .mchat .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player .mini-game__result,
+main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player good,
+main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player bad,
+main.analyse.is-relay .mchat-mod .chat-liveboard .mini-game.bc-liveboard-mimic > .mini-game__player .mini-game__result {
+    display: none !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile-wrap,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile-wrap {
+    flex: 0 0 auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: calc(var(--bc-liveboard-scale, 0.82) * var(--bc-liveboard-player-profile-height, 45px)) !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile.relay-board-player,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile.relay-board-player {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    height: var(--bc-liveboard-player-profile-height, 45px) !important;
+    width: calc(100% / var(--bc-liveboard-scale, 0.82)) !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: scale(var(--bc-liveboard-scale, 0.82)) !important;
+    transform-origin: top left !important;
+    box-sizing: border-box !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .left,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .left {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 0.7em !important;
+    padding-inline-start: var(--bc-liveboard-player-left-pad, 0px) !important;
+    overflow: hidden !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .name,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .name {
+    font-family: var(--bc-liveboard-name-font, var(--bc-name-font, inherit)) !important;
+    font-weight: var(--bc-liveboard-name-font-weight, var(--bc-name-font-weight, inherit)) !important;
+    font-size: calc(
+        var(--bc-liveboard-text-scale, 1) *
+        var(--bc-liveboard-name-scale, 1) *
+        var(--bc-name-size, 1em)
+    ) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    line-height: 1.15 !important;
+    padding-bottom: 0.06em !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .utitle,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .utitle {
+    color: var(--bc-liveboard-title-color, var(--bc-title-color, inherit)) !important;
+    font-family: var(--bc-liveboard-title-font, inherit) !important;
+    font-size: calc(
+        var(--bc-liveboard-text-scale, 1) *
+        var(--bc-liveboard-title-scale, 1) *
+        var(--bc-title-size, 1em)
+    ) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    line-height: 1.12 !important;
+    flex: 0 0 auto !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .info-split,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .info-split {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .info-split > div,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .info-split > div {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .info-split > div:first-child,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .info-split > div:first-child {
+    flex: 0 1 auto !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .info-secondary,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .info-secondary {
+    flex: 0 0 auto !important;
+    gap: 0 !important;
+    margin-inline-start: 0.35em !important;
+    font-size: 1em !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile.bc-liveboard-auto-hide-flag .info-secondary,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile.bc-liveboard-auto-hide-flag .info-secondary {
+    display: none !important;
+    margin-inline-start: 0 !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .mini-game__flag,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .mini-game__flag {
+    display: var(--bc-display-liveboard-flag, inline-block) !important;
+    width: calc(var(--bc-liveboard-flag-scale, 1) * var(--bc-flag-width, 1em)) !important;
+    height: calc(var(--bc-liveboard-flag-scale, 1) * var(--bc-flag-height, 1em)) !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .relay-board-player__photo,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .relay-board-player__photo {
+    display: var(--bc-display-liveboard-photo, block) !important;
+    border-radius: var(--bc-liveboard-photo-radius, var(--bc-photo-radius, inherit)) !important;
+    height: var(--bc-liveboard-player-profile-height, 45px) !important;
+    width: var(--bc-liveboard-player-profile-height, 45px) !important;
+    flex: 0 0 var(--bc-liveboard-player-profile-height, 45px) !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .elo,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .elo {
+    display: none !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile .analyse__clock,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile .analyse__clock {
+    display: var(--bc-display-liveboard-clocks, flex) !important;
+    font-family: var(--bc-liveboard-clock-font, var(--bc-clock-font, inherit)) !important;
+    font-weight: var(--bc-liveboard-clock-font-weight, var(--bc-clock-font-weight, inherit)) !important;
+    font-size: calc(
+        var(--bc-liveboard-text-scale, 1) *
+        var(--bc-liveboard-clock-scale, 1) *
+        1em
+    ) !important;
+    font-variant-numeric: tabular-nums lining-nums !important;
+    border-radius: var(--bc-liveboard-clock-radius, var(--bc-clock-radius, 3px)) !important;
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    margin-inline-start: auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1.12 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile.relay-board-player-top .analyse__clock,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile.relay-board-player-top .analyse__clock {
+    color: var(--bc-top-clock-ink, var(--bc-clock-black-color, inherit)) !important;
+    background: var(--bc-top-clock-bg, var(--bc-clock-black-bg, inherit)) !important;
+}
+
+main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile.relay-board-player-bot .analyse__clock,
+main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile.relay-board-player-bot .analyse__clock {
+    color: var(--bc-bottom-clock-ink, var(--bc-clock-white-color, inherit)) !important;
+    background: var(--bc-bottom-clock-bg, var(--bc-clock-white-bg, inherit)) !important;
+}
+
+/* Standalone multiboard */
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    overflow: visible !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player.bc-multiboard-source-bottom {
+    display: none !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player.bc-multiboard-stage > .mini-game__user {
+    display: none !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player .mini-game__clock {
+    display: none !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player good,
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player bad,
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .mini-game.bc-multiboard-mimic > .mini-game__player .mini-game__result {
+    display: none !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile-wrap {
+    flex: 0 0 auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: calc(var(--bc-liveboard-scale, 0.82) * var(--bc-liveboard-player-profile-height, 45px)) !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    height: var(--bc-liveboard-player-profile-height, 45px) !important;
+    width: calc(100% / var(--bc-liveboard-scale, 0.82)) !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: scale(var(--bc-liveboard-scale, 0.82)) !important;
+    transform-origin: top left !important;
+    box-sizing: border-box !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .left {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 0.7em !important;
+    padding-inline-start: var(--bc-liveboard-player-left-pad, 0px) !important;
+    overflow: hidden !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .name {
+    font-family: var(--bc-liveboard-name-font, var(--bc-name-font, inherit)) !important;
+    font-weight: var(--bc-liveboard-name-font-weight, var(--bc-name-font-weight, inherit)) !important;
+    font-size: calc(
+        var(--bc-liveboard-text-scale, 1) *
+        var(--bc-liveboard-name-scale, 1) *
+        var(--bc-name-size, 1em)
+    ) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    line-height: 1.15 !important;
+    padding-bottom: 0.06em !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .utitle {
+    color: var(--bc-liveboard-title-color, var(--bc-title-color, inherit)) !important;
+    font-family: var(--bc-liveboard-title-font, inherit) !important;
+    font-size: calc(
+        var(--bc-liveboard-text-scale, 1) *
+        var(--bc-liveboard-title-scale, 1) *
+        var(--bc-title-size, 1em)
+    ) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    line-height: 1.12 !important;
+    flex: 0 0 auto !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split > div {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-split > div:first-child {
+    flex: 0 1 auto !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .info-secondary {
+    flex: 0 0 auto !important;
+    gap: 0 !important;
+    margin-inline-start: 0.35em !important;
+    font-size: 1em !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.bc-multiboard-auto-hide-flag .info-secondary {
+    display: none !important;
+    margin-inline-start: 0 !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .mini-game__flag {
+    display: var(--bc-display-liveboard-flag, inline-block) !important;
+    width: calc(var(--bc-liveboard-flag-scale, 1) * var(--bc-flag-width, 1em)) !important;
+    height: calc(var(--bc-liveboard-flag-scale, 1) * var(--bc-flag-height, 1em)) !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .relay-board-player__photo {
+    display: var(--bc-display-liveboard-photo, block) !important;
+    border-radius: var(--bc-liveboard-photo-radius, var(--bc-photo-radius, inherit)) !important;
+    height: var(--bc-liveboard-player-profile-height, 45px) !important;
+    width: var(--bc-liveboard-player-profile-height, 45px) !important;
+    flex: 0 0 var(--bc-liveboard-player-profile-height, 45px) !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile .analyse__clock {
+    display: var(--bc-display-liveboard-clocks, flex) !important;
+    font-family: var(--bc-liveboard-clock-font, var(--bc-clock-font, inherit)) !important;
+    font-weight: var(--bc-liveboard-clock-font-weight, var(--bc-clock-font-weight, inherit)) !important;
+    font-size: calc(
+        var(--bc-liveboard-text-scale, 1) *
+        var(--bc-liveboard-clock-scale, 1) *
+        1em
+    ) !important;
+    font-variant-numeric: tabular-nums lining-nums !important;
+    border-radius: var(--bc-liveboard-clock-radius, var(--bc-clock-radius, 3px)) !important;
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    margin-inline-start: auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1.12 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player-top .analyse__clock {
+    color: var(--bc-top-clock-ink, var(--bc-clock-black-color, inherit)) !important;
+    background: var(--bc-top-clock-bg, var(--bc-clock-black-bg, inherit)) !important;
+}
+
+:scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player-bot .analyse__clock {
+    color: var(--bc-bottom-clock-ink, var(--bc-clock-white-color, inherit)) !important;
+    background: var(--bc-bottom-clock-bg, var(--bc-clock-white-bg, inherit)) !important;
+}
+
+}

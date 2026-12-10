@@ -1,0 +1,188 @@
+/* Lichess owns these nodes. Its redraws keep the names, clocks and results live. */
+@scope (
+    :is(
+        main.analyse.is-relay :is(.mchat, .mchat-mod) .chat-liveboard,
+        main.analyse.is-relay:not(:has(.analyse__board.main-board)) .box.relay-tour > .study__multiboard .now-playing
+    ) .mini-game
+) {
+    :scope {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0 !important;
+        overflow: visible !important;
+        --bc-row-bg: var(--bc-profile-bg, var(--c-bg-box, #403a34));
+        --bc-row-height: calc(var(--bc-liveboard-scale) * var(--bc-liveboard-player-profile-height));
+    }
+
+    @container bc-settings style(--bc-hide-profile-bg: true) {
+        :scope { --bc-row-bg: transparent; }
+    }
+
+    :scope > .mini-game__player {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: flex-start;
+        min-width: 0;
+        min-height: var(--bc-row-height);
+        margin: 0 !important;
+        padding: 0 !important;
+        background: var(--bc-row-bg);
+        color: var(--c-font);
+        font-weight: 700;
+        text-shadow: none;
+        box-sizing: border-box;
+    }
+
+    /* Match the editor's scaled profile and reserve its exact painted height. */
+    :scope > .mini-game__player:not(:has(> .cg-gauge, > .mini-game__board)) {
+        width: calc(100% / var(--bc-liveboard-scale));
+        height: var(--bc-liveboard-player-profile-height);
+        min-height: 0;
+        margin-block-end: calc(var(--bc-row-height) - var(--bc-liveboard-player-profile-height)) !important;
+        transform: scale(var(--bc-liveboard-scale));
+        transform-origin: top left;
+    }
+    /* With a separate playing surface, give both bars their painted height
+       directly. A fractional negative margin can shift the gauge tick by a pixel. */
+    :scope:has(> .cg-gauge, > .mini-game__board) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: var(--bc-row-height) auto var(--bc-row-height);
+        & > .mini-game__player { margin-block-end: 0 !important; }
+    }
+    /* Older layouts include the playing surface inside the first row. Keep its size independent. */
+    :scope > .mini-game__player:has(> .cg-gauge, > .mini-game__board) {
+        flex-wrap: wrap;
+        background: linear-gradient(var(--bc-row-bg), var(--bc-row-bg)) top / 100% var(--bc-row-height) no-repeat;
+        & > :is(.mini-game__user, .mini-game__clock, .mini-game__result, good, bad) { zoom: var(--bc-liveboard-scale); }
+        & > :is(.cg-gauge, .mini-game__board) { flex: 0 0 100% !important; order: 1; }
+    }
+
+    .mini-game__user {
+        --bc-native-name-size: calc(var(--bc-liveboard-text-scale) * var(--bc-liveboard-name-scale) * var(--bc-name-size, 1rem));
+        display: flex;
+        flex: 1 1 0;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        align-items: center;
+        min-width: 0;
+        height: var(--bc-liveboard-player-profile-height);
+        padding-inline-start: var(--bc-liveboard-player-left-pad);
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .mini-game__user .name {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        max-width: 100%;
+        height: var(--bc-liveboard-player-profile-height);
+        box-sizing: border-box;
+        padding-bottom: .06em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.15;
+        color: color-mix(in srgb, var(--bc-name-color, currentColor) calc(var(--bc-name-opacity) * 100%), transparent);
+        font-family: var(--bc-liveboard-name-font, var(--bc-name-font, inherit));
+        font-weight: var(--bc-liveboard-name-font-weight, var(--bc-name-font-weight, inherit));
+        font-size: var(--bc-native-name-size);
+    }
+    .mini-game__user .utitle {
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+        /* Only the adjacent name has bottom padding in the editor's profile. */
+        margin-block-end: calc(-.06 * var(--bc-native-name-size));
+        color: var(--bc-liveboard-title-color, var(--bc-title-color, inherit));
+        font-family: var(--bc-liveboard-title-font, "Noto Sans", sans-serif);
+        font-size: calc(var(--bc-liveboard-text-scale) * var(--bc-liveboard-title-scale) * var(--bc-native-title-size, 1rem));
+        line-height: 1.12;
+    }
+    .mini-game__user .rating { display: none !important; }
+
+    /* A flag that would displace the name wraps below the clipped single-line profile. */
+    .mini-game__user .mini-game__flag {
+        display: var(--bc-display-liveboard-flag) !important;
+        order: 1;
+        flex: none;
+        width: calc(var(--bc-liveboard-flag-scale) * var(--bc-flag-width));
+        height: calc(var(--bc-liveboard-flag-scale) * var(--bc-flag-height));
+        margin: 0;
+        margin-inline-start: .35em;
+        border-radius: 3px;
+        object-fit: cover;
+    }
+
+    .mini-game__user:has(> .relay-board-player__photo) { flex-wrap: nowrap; }
+    .mini-game__player .relay-board-player__photo {
+        display: var(--bc-display-liveboard-photo) !important;
+        flex: none !important;
+        width: var(--bc-liveboard-player-profile-height) !important;
+        height: var(--bc-liveboard-player-profile-height) !important;
+        margin-inline-end: .7em;
+        border-radius: var(--bc-liveboard-photo-radius, var(--bc-photo-radius)) !important;
+    }
+
+    /* Each exported portrait is bound to the selected chapter and player ID. */
+    :scope > .mini-game__player:not(:has(.relay-board-player__photo))::before {
+        content: var(--bc-portrait-content, none);
+        background: var(--bc-portrait-image, none) center / cover no-repeat;
+        display: var(--bc-display-liveboard-photo);
+        flex: none;
+        width: var(--bc-liveboard-player-profile-height);
+        height: var(--bc-liveboard-player-profile-height);
+        position: relative;
+        inset-inline-start: var(--bc-liveboard-player-left-pad);
+        margin-inline-end: .7em;
+        border-radius: var(--bc-liveboard-photo-radius, var(--bc-photo-radius));
+        overflow: hidden;
+    }
+    :scope > .mini-game__player:has(> .cg-gauge, > .mini-game__board)::before {
+        zoom: var(--bc-liveboard-scale);
+    }
+
+    :scope > .mini-game__player :is(.mini-game__result, good, bad) {
+        flex: none;
+        margin: 0;
+        margin-inline: .7em 8px;
+        padding: .1em .6em;
+        color: var(--c-over);
+        background: var(--c-font-dimmer);
+        border-radius: var(---ui-roundness, 7px);
+        font-weight: 700;
+    }
+
+    :scope > .mini-game__player .mini-game__clock {
+        display: var(--bc-display-liveboard-clocks) !important;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        height: var(--bc-liveboard-player-profile-height);
+        padding-block: 0;
+        padding-inline: .7rem .8rem;
+        min-width: max-content;
+        text-align: center;
+        box-sizing: border-box;
+        white-space: nowrap;
+        line-height: 1.12;
+        font-variant-numeric: tabular-nums lining-nums;
+        font-family: var(--bc-liveboard-clock-font, var(--bc-clock-font, inherit));
+        font-weight: var(--bc-liveboard-clock-font-weight, var(--bc-clock-font-weight, inherit));
+        font-size: calc(var(--bc-liveboard-text-scale) * var(--bc-liveboard-clock-scale) * 1em);
+        border: var(--bc-clock-border-width) solid var(--bc-clock-border-color);
+        box-shadow: inset 0 0 0 var(--bc-clock-border-width) var(--bc-clock-border-color);
+        outline: var(--bc-clock-border-width) solid var(--bc-clock-border-color);
+        outline-offset: calc(-1 * var(--bc-clock-border-width));
+        border-radius: var(--bc-liveboard-clock-radius, var(--bc-clock-radius));
+        color: var(--bc-bottom-clock-ink, var(--bc-clock-white-color));
+        background: var(--bc-bottom-clock-bg, var(--bc-clock-white-bg));
+    }
+    :scope > :nth-child(1 of .mini-game__player) .mini-game__clock {
+        color: var(--bc-top-clock-ink, var(--bc-clock-black-color));
+        background: var(--bc-top-clock-bg, var(--bc-clock-black-bg));
+    }
+}

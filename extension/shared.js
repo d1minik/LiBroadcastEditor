@@ -364,6 +364,11 @@
     return settings;
   }
 
+  function isLichessPortraitUrl(value) {
+    return typeof value === 'string' && value.length < 2048 &&
+      /^https:\/\/image\.lichess\.org\/display\?[\w%=&+./~-]+$/.test(value);
+  }
+
   globalScope.LiBroadcastShared = Object.freeze({
     DEFAULT_PLAYER_ORDER,
     DEFAULT_SETTINGS,
@@ -374,6 +379,7 @@
     STORAGE_KEYS,
     getPanelCssVariables,
     isFontStack,
+    isLichessPortraitUrl,
     normalizeSetting,
     normalizeSettings,
     normalizeFontLabel,
