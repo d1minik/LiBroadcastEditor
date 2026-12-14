@@ -54,6 +54,7 @@
       '--bc-arrow-secondary-color': s.arrowSecondaryColor,
       '--bc-arrow-tertiary-color': s.arrowTertiaryColor,
       '--bc-arrow-quaternary-color': s.arrowQuaternaryColor,
+      '--bc-arrow-opacity': usesCustomValue('arrowOpacity') ? s.arrowOpacity + '%' : '',
       '--bc-engine-arrow-color': colorWithOpacity(s.engineArrowColor, s.engineArrowOpacity),
       '--bc-last-move-color': colorWithOpacity(s.lastMoveColor, s.lastMoveOpacity),
       '--bc-king-check-color': usesCustomValue('kingCheckColor') ? s.kingCheckColor : '',

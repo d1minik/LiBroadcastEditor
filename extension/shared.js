@@ -46,6 +46,7 @@
     arrowSecondaryColor: '#882020',
     arrowTertiaryColor: '#003088',
     arrowQuaternaryColor: '#e68f00',
+    arrowOpacity: '100',
     engineArrowColor: '#003088',
     engineArrowOpacity: '40',
     boardRadius: '0',
