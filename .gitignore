@@ -2,8 +2,9 @@
 /*
 !/.gitignore
 !/LICENSE
+!/README.md
+!/assets/
 !/extension/
-!/releases/
 !/tools/
 
 # OS files
@@ -20,5 +21,3 @@ Thumbs.db
 # Chrome extension packaging
 *.crx
 *.pem
-
-
