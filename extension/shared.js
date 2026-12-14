@@ -53,6 +53,7 @@
     lastMoveOpacity: '74',
     kingCheckColor: '#ff0000',
     moveDestinationColor: '#14551e',
+    selectedSquareColor: '#14551e',
     evalBarWidth: '30',
     evalBarRadius: '0',
     evalMarginLeft: '0',

@@ -677,6 +677,12 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     }
 }
 
+@container bc-settings style(--bc-selected-square-color) {
+    .analyse__board.main-board cg-board > square.selected {
+        background-color: color-mix(in srgb, var(--bc-selected-square-color) 50.2%, transparent) !important;
+    }
+}
+
 /* Eval Bar */
 .analyse .eval-gauge {
     display: var(--bc-display-eval, block) !important;

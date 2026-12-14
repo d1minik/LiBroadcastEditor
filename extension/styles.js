@@ -9,6 +9,7 @@
     const vars = shared.getPanelCssVariables(s);
     const em = Number(s.profileItemSize) / 14;
     const px = value => value === '' ? '' : value + 'px';
+    const customColor = key => s[key].toLowerCase() === shared.DEFAULT_SETTINGS[key] ? '' : s[key];
     const leftPadding = (hidden, value) => px(hidden && Number(value) === 0 ? 12 : value);
     const shift = Number(s.evalBarWidth) - Number(shared.DEFAULT_SETTINGS.evalBarWidth)
       + Number(s.evalMarginLeft) + Number(s.evalMarginRight);
@@ -50,8 +51,9 @@
       '--bc-arrow-quaternary-color': s.arrowQuaternaryColor,
       '--bc-engine-arrow-color': colorWithOpacity(s.engineArrowColor, s.engineArrowOpacity),
       '--bc-last-move-color': colorWithOpacity(s.lastMoveColor, s.lastMoveOpacity),
-      '--bc-king-check-color': s.kingCheckColor.toLowerCase() === shared.DEFAULT_SETTINGS.kingCheckColor ? '' : s.kingCheckColor,
-      '--bc-move-destination-color': s.moveDestinationColor.toLowerCase() === shared.DEFAULT_SETTINGS.moveDestinationColor ? '' : s.moveDestinationColor,
+      '--bc-king-check-color': customColor('kingCheckColor'),
+      '--bc-move-destination-color': customColor('moveDestinationColor'),
+      '--bc-selected-square-color': customColor('selectedSquareColor'),
       '--bc-profile-bg': !s.hideProfileBg && s.useCustomProfileBgColor ? s.profileBgColor : '',
       '--bc-display-photo': s.hidePhoto ? 'none' : '',
       '--bc-display-flag': s.hideFlagOption ? 'none' : '',
