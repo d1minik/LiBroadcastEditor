@@ -6,6 +6,7 @@
   <title>LiBroadcastEditor settings</title>
   <link rel="stylesheet" href="popup.css">
   <script defer src="shared.js"></script>
+  <script defer src="site-access.js"></script>
   <script defer src="storage.js"></script>
   <script defer src="styles.js"></script>
   <script type="module" src="popup.js"></script>
@@ -128,6 +129,16 @@
                 <input type="range" id="underboardMargin" data-setting="underboardMargin" min="0" max="200" data-unit="px">
               </div>
             </div>
+          </div>
+        </section>
+        <section class="settings-group">
+          <h3>Site access</h3>
+          <div class="group-body">
+            <button type="button" class="file-action" id="manageSites" data-search-label="Manage broadcast sites" data-keywords="site access permission host domain lichess.org lichess.dev">
+              <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#list"></use></svg>
+              <span><strong>Manage broadcast sites</strong><small>See which sites are enabled and add another host.</small></span>
+              <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-right"></use></svg>
+            </button>
           </div>
         </section>
       </section>
@@ -998,7 +1009,7 @@
           <div class="group-body">
             <button type="button" class="file-action" id="exportStandaloneCss" data-search-label="Export stylesheet">
               <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#file-type-css"></use></svg>
-              <span><strong>Export stylesheet</strong><small>Download a .user.css file for the Stylus manager.</small></span>
+              <span><strong>Export stylesheet</strong><small>The Stylus .user.css file lists all enabled broadcast sites.</small></span>
               <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-right"></use></svg>
             </button>
           </div>

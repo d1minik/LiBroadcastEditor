@@ -631,15 +631,14 @@ main.analyse.is-relay:not(:has(.analyse__board.main-board)) .box.relay-tour > .s
     stroke: var(--bc-arrow-quaternary-color, #e68f00) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes defs marker[cgKey="pb"] path,
-.analyse__board.main-board svg.cg-shapes defs marker[cgKey="paleBlue"] path {
-    fill: var(--bc-engine-arrow-color, rgba(0, 48, 136, 0.4)) !important;
+.analyse__board.main-board :is(svg.cg-shapes, svg.cg-shapes-below) defs marker:is([cgKey="pb"], [cgKey="paleBlue"]) path {
+    fill: var(--bc-engine-arrow-color, #003088) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-pb"],
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-paleBlue"] {
-    stroke: var(--bc-engine-arrow-color, rgba(0, 48, 136, 0.4)) !important;
-    opacity: 1 !important;
+.analyse__board.main-board :is(svg.cg-shapes, svg.cg-shapes-below) line:is([marker-end*="arrowhead-pb"], [marker-end*="arrowhead-paleBlue"]) {
+    stroke: var(--bc-engine-arrow-color, #003088) !important;
+    /* Composite the solid shaft and marker before fading the arrow. */
+    opacity: var(--bc-engine-arrow-opacity, 40%) !important;
 }
 
 @container bc-settings style(--bc-arrow-opacity) {

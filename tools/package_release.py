@@ -13,6 +13,11 @@ def build_release():
     version = json.loads((extension / "manifest.json").read_text())["version"]
     package = f"LiBroadcastEditorV{version}"
     target = root / "releases" / f"{package}.zip"
+    untracked = subprocess.check_output(
+        ["git", "ls-files", "--others", "--exclude-standard", "--", "extension"], cwd=root
+    ).decode().splitlines()
+    if untracked:
+        raise ValueError("Untracked extension files would be missing from the ZIP: " + ", ".join(untracked))
     tracked = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "LICENSE", "extension"], cwd=root
     ).decode().split("\0")

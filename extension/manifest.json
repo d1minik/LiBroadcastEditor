@@ -4,21 +4,34 @@
   "version": "2.4.9",
   "description": "Adjust board colors, player bars, clocks and layout on Lichess broadcasts.",
   "permissions": [
-    "storage"
+    "storage",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
   ],
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
   },
   "background": {
-    "service_worker": "element-picker-worker.js"
+    "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html"
   },
+  "options_ui": {
+    "page": "sites.html",
+    "open_in_tab": true
+  },
   "content_scripts": [
     {
       "matches": [
-        "https://lichess.org/broadcast/*"
+        "https://lichess.org/broadcast",
+        "https://lichess.org/broadcast?*",
+        "https://lichess.org/broadcast/*",
+        "https://lichess.dev/broadcast",
+        "https://lichess.dev/broadcast?*",
+        "https://lichess.dev/broadcast/*"
       ],
       "js": [
         "shared.js",
