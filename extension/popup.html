@@ -192,13 +192,19 @@
           </div>
         </section>
         <details class="settings-group">
-          <summary>Last move &amp; arrows<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
+          <summary>Highlights, arrows &amp; circles<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
           <div class="group-body">
             <div class="setting-row" data-keywords="king in check red glow">
               <div class="row-label">
                 <label for="kingCheckColor">Check highlight color</label>
               </div>
               <input type="color" id="kingCheckColor" data-setting="kingCheckColor">
+            </div>
+            <div class="setting-row" data-keywords="possible moves destination capture dot ring piece selection">
+              <div class="row-label">
+                <label for="moveDestinationColor">Legal move indicator color</label>
+              </div>
+              <input type="color" id="moveDestinationColor" data-setting="moveDestinationColor">
             </div>
             <h4>Last move</h4>
             <div class="setting-row">
@@ -213,28 +219,28 @@
               </div>
               <input type="range" id="lastMoveOpacity" data-setting="lastMoveOpacity" min="0" max="100" data-unit="%">
             </div>
-            <h4>Analysis arrows</h4>
+            <h4>Analysis arrows &amp; circles</h4>
             <div class="setting-row">
               <div class="row-label">
-                <label for="arrowPrimaryColor">Primary arrow</label>
+                <label for="arrowPrimaryColor">Primary color</label>
               </div>
               <input type="color" id="arrowPrimaryColor" data-setting="arrowPrimaryColor">
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="arrowSecondaryColor">Secondary arrow</label>
+                <label for="arrowSecondaryColor">Secondary color</label>
               </div>
               <input type="color" id="arrowSecondaryColor" data-setting="arrowSecondaryColor">
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="arrowTertiaryColor">Third arrow</label>
+                <label for="arrowTertiaryColor">Third color</label>
               </div>
               <input type="color" id="arrowTertiaryColor" data-setting="arrowTertiaryColor">
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="arrowQuaternaryColor">Fourth arrow</label>
+                <label for="arrowQuaternaryColor">Fourth color</label>
               </div>
               <input type="color" id="arrowQuaternaryColor" data-setting="arrowQuaternaryColor">
             </div>

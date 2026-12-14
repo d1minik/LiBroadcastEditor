@@ -593,7 +593,8 @@ main.analyse.is-relay:not(:has(.analyse__board.main-board)) .box.relay-tour > .s
     }
 }
 
-/* Arrow Colors (main board only) */
+/* Analysis shapes (main board only). Chessground gives circles their native brush
+   stroke and uses opacity 1, 0.9 or 0.6 for placed, previewed or erased marks. */
 .analyse__board.main-board svg.cg-shapes defs marker[cgKey="g"] path {
     fill: var(--bc-arrow-primary-color, #15781b) !important;
 }
@@ -610,19 +611,23 @@ main.analyse.is-relay:not(:has(.analyse__board.main-board)) .box.relay-tour > .s
     fill: var(--bc-arrow-quaternary-color, #e68f00) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-g"] {
+.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-g"],
+.analyse__board.main-board svg.cg-shapes circle[stroke="#15781b" i]:is([opacity="1"], [opacity="0.9"], [opacity="0.6"]) {
     stroke: var(--bc-arrow-primary-color, #15781b) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-r"] {
+.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-r"],
+.analyse__board.main-board svg.cg-shapes circle[stroke="#882020" i]:is([opacity="1"], [opacity="0.9"], [opacity="0.6"]) {
     stroke: var(--bc-arrow-secondary-color, #882020) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-b"] {
+.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-b"],
+.analyse__board.main-board svg.cg-shapes circle[stroke="#003088" i]:is([opacity="1"], [opacity="0.9"], [opacity="0.6"]) {
     stroke: var(--bc-arrow-tertiary-color, #003088) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-y"] {
+.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-y"],
+.analyse__board.main-board svg.cg-shapes circle[stroke="#e68f00" i]:is([opacity="1"], [opacity="0.9"], [opacity="0.6"]) {
     stroke: var(--bc-arrow-quaternary-color, #e68f00) !important;
 }
 
@@ -649,6 +654,26 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
             color-mix(in srgb, var(--bc-king-check-color), black 9.4%) 25%,
             transparent 89%
         ) !important;
+    }
+}
+
+@container bc-settings style(--bc-move-destination-color) {
+    .analyse__board.main-board cg-board > square.move-dest {
+        background-image: radial-gradient(
+            color-mix(in srgb, var(--bc-move-destination-color) 50.2%, transparent) 19%,
+            transparent 20%
+        ) !important;
+    }
+
+    .analyse__board.main-board cg-board > square.oc.move-dest {
+        background-image: radial-gradient(
+            transparent 79%,
+            color-mix(in srgb, var(--bc-move-destination-color) 30.2%, transparent) 80%
+        ) !important;
+    }
+
+    .analyse__board.main-board cg-board > square.move-dest:is(:hover, .hover) {
+        background: color-mix(in srgb, var(--bc-move-destination-color) 30.2%, transparent) !important;
     }
 }
 

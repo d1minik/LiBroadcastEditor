@@ -51,6 +51,7 @@
       '--bc-engine-arrow-color': colorWithOpacity(s.engineArrowColor, s.engineArrowOpacity),
       '--bc-last-move-color': colorWithOpacity(s.lastMoveColor, s.lastMoveOpacity),
       '--bc-king-check-color': s.kingCheckColor.toLowerCase() === shared.DEFAULT_SETTINGS.kingCheckColor ? '' : s.kingCheckColor,
+      '--bc-move-destination-color': s.moveDestinationColor.toLowerCase() === shared.DEFAULT_SETTINGS.moveDestinationColor ? '' : s.moveDestinationColor,
       '--bc-profile-bg': !s.hideProfileBg && s.useCustomProfileBgColor ? s.profileBgColor : '',
       '--bc-display-photo': s.hidePhoto ? 'none' : '',
       '--bc-display-flag': s.hideFlagOption ? 'none' : '',
