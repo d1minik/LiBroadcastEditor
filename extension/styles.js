@@ -9,7 +9,12 @@
     const vars = shared.getPanelCssVariables(s);
     const em = Number(s.profileItemSize) / 14;
     const px = value => value === '' ? '' : value + 'px';
-    const customColor = key => s[key].toLowerCase() === shared.DEFAULT_SETTINGS[key] ? '' : s[key];
+    const usesCustomValue = key => s[key].toLowerCase() !== shared.DEFAULT_SETTINGS[key];
+    const customMoveDestination = usesCustomValue('moveDestinationColor') || usesCustomValue('moveDestinationOpacity');
+    const customSelectedSquare = usesCustomValue('selectedSquareColor') || usesCustomValue('selectedSquareOpacity');
+    const moveOpacity = Number(s.moveDestinationOpacity);
+    // Rings and hover share Lichess's softer paint at the midpoint. Both reach the chosen endpoints.
+    const moveRingOpacity = moveOpacity - 0.4 * Math.min(moveOpacity, 100 - moveOpacity);
     const leftPadding = (hidden, value) => px(hidden && Number(value) === 0 ? 12 : value);
     const shift = Number(s.evalBarWidth) - Number(shared.DEFAULT_SETTINGS.evalBarWidth)
       + Number(s.evalMarginLeft) + Number(s.evalMarginRight);
@@ -51,9 +56,10 @@
       '--bc-arrow-quaternary-color': s.arrowQuaternaryColor,
       '--bc-engine-arrow-color': colorWithOpacity(s.engineArrowColor, s.engineArrowOpacity),
       '--bc-last-move-color': colorWithOpacity(s.lastMoveColor, s.lastMoveOpacity),
-      '--bc-king-check-color': customColor('kingCheckColor'),
-      '--bc-move-destination-color': customColor('moveDestinationColor'),
-      '--bc-selected-square-color': customColor('selectedSquareColor'),
+      '--bc-king-check-color': usesCustomValue('kingCheckColor') ? s.kingCheckColor : '',
+      '--bc-move-destination-color': customMoveDestination ? colorWithOpacity(s.moveDestinationColor, moveOpacity) : '',
+      '--bc-move-destination-ring-color': customMoveDestination ? colorWithOpacity(s.moveDestinationColor, moveRingOpacity) : '',
+      '--bc-selected-square-color': customSelectedSquare ? colorWithOpacity(s.selectedSquareColor, s.selectedSquareOpacity) : '',
       '--bc-profile-bg': !s.hideProfileBg && s.useCustomProfileBgColor ? s.profileBgColor : '',
       '--bc-display-photo': s.hidePhoto ? 'none' : '',
       '--bc-display-flag': s.hideFlagOption ? 'none' : '',

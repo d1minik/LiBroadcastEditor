@@ -660,7 +660,7 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
 @container bc-settings style(--bc-move-destination-color) {
     .analyse__board.main-board cg-board > square.move-dest {
         background-image: radial-gradient(
-            color-mix(in srgb, var(--bc-move-destination-color) 50.2%, transparent) 19%,
+            var(--bc-move-destination-color) 19%,
             transparent 20%
         ) !important;
     }
@@ -668,18 +668,18 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     .analyse__board.main-board cg-board > square.oc.move-dest {
         background-image: radial-gradient(
             transparent 79%,
-            color-mix(in srgb, var(--bc-move-destination-color) 30.2%, transparent) 80%
+            var(--bc-move-destination-ring-color) 80%
         ) !important;
     }
 
     .analyse__board.main-board cg-board > square.move-dest:is(:hover, .hover) {
-        background: color-mix(in srgb, var(--bc-move-destination-color) 30.2%, transparent) !important;
+        background: var(--bc-move-destination-ring-color) !important;
     }
 }
 
 @container bc-settings style(--bc-selected-square-color) {
     .analyse__board.main-board cg-board > square.selected {
-        background-color: color-mix(in srgb, var(--bc-selected-square-color) 50.2%, transparent) !important;
+        background-color: var(--bc-selected-square-color) !important;
     }
 }
 
