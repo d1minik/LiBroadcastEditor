@@ -51,6 +51,7 @@
     boardRadius: '0',
     lastMoveColor: '#949494',
     lastMoveOpacity: '74',
+    kingCheckColor: '#ff0000',
     evalBarWidth: '30',
     evalBarRadius: '0',
     evalMarginLeft: '0',

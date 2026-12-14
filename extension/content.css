@@ -642,6 +642,16 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     background-color: var(--bc-last-move-color, rgba(148, 148, 148, 0.74)) !important;
 }
 
+@container bc-settings style(--bc-king-check-color) {
+    .analyse__board.main-board cg-board > square.check {
+        background-image: radial-gradient(
+            var(--bc-king-check-color) 0%,
+            color-mix(in srgb, var(--bc-king-check-color), black 9.4%) 25%,
+            transparent 89%
+        ) !important;
+    }
+}
+
 /* Eval Bar */
 .analyse .eval-gauge {
     display: var(--bc-display-eval, block) !important;

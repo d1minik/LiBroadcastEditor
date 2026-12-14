@@ -50,6 +50,7 @@
       '--bc-arrow-quaternary-color': s.arrowQuaternaryColor,
       '--bc-engine-arrow-color': colorWithOpacity(s.engineArrowColor, s.engineArrowOpacity),
       '--bc-last-move-color': colorWithOpacity(s.lastMoveColor, s.lastMoveOpacity),
+      '--bc-king-check-color': s.kingCheckColor.toLowerCase() === shared.DEFAULT_SETTINGS.kingCheckColor ? '' : s.kingCheckColor,
       '--bc-profile-bg': !s.hideProfileBg && s.useCustomProfileBgColor ? s.profileBgColor : '',
       '--bc-display-photo': s.hidePhoto ? 'none' : '',
       '--bc-display-flag': s.hideFlagOption ? 'none' : '',
