@@ -10,6 +10,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 def source_files(root):
     extension = root / "extension"
+    untracked = subprocess.check_output(
+        ["git", "ls-files", "--others", "--exclude-standard", "--", "extension"], cwd=root
+    ).decode().splitlines()
+    if untracked:
+        raise ValueError("Untracked extension files would be missing from the ZIP: " + ", ".join(untracked))
     tracked = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "LICENSE", "extension"], cwd=root
     ).decode().split("\0")

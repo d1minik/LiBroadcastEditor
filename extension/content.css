@@ -593,7 +593,8 @@ main.analyse.is-relay:not(:has(.analyse__board.main-board)) .box.relay-tour > .s
     }
 }
 
-/* Arrow Colors (main board only) */
+/* Analysis shapes (main board only). Chessground gives circles their native brush
+   stroke and uses opacity 1, 0.9 or 0.6 for placed, previewed or erased marks. */
 .analyse__board.main-board svg.cg-shapes defs marker[cgKey="g"] path {
     fill: var(--bc-arrow-primary-color, #15781b) !important;
 }
@@ -610,36 +611,82 @@ main.analyse.is-relay:not(:has(.analyse__board.main-board)) .box.relay-tour > .s
     fill: var(--bc-arrow-quaternary-color, #e68f00) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-g"] {
+.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-g"],
+.analyse__board.main-board svg.cg-shapes circle[stroke="#15781b" i]:is([opacity="1"], [opacity="0.9"], [opacity="0.6"]) {
     stroke: var(--bc-arrow-primary-color, #15781b) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-r"] {
+.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-r"],
+.analyse__board.main-board svg.cg-shapes circle[stroke="#882020" i]:is([opacity="1"], [opacity="0.9"], [opacity="0.6"]) {
     stroke: var(--bc-arrow-secondary-color, #882020) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-b"] {
+.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-b"],
+.analyse__board.main-board svg.cg-shapes circle[stroke="#003088" i]:is([opacity="1"], [opacity="0.9"], [opacity="0.6"]) {
     stroke: var(--bc-arrow-tertiary-color, #003088) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-y"] {
+.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-y"],
+.analyse__board.main-board svg.cg-shapes circle[stroke="#e68f00" i]:is([opacity="1"], [opacity="0.9"], [opacity="0.6"]) {
     stroke: var(--bc-arrow-quaternary-color, #e68f00) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes defs marker[cgKey="pb"] path,
-.analyse__board.main-board svg.cg-shapes defs marker[cgKey="paleBlue"] path {
-    fill: var(--bc-engine-arrow-color, rgba(0, 48, 136, 0.4)) !important;
+.analyse__board.main-board :is(svg.cg-shapes, svg.cg-shapes-below) defs marker:is([cgKey="pb"], [cgKey="paleBlue"]) path {
+    fill: var(--bc-engine-arrow-color, #003088) !important;
 }
 
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-pb"],
-.analyse__board.main-board svg.cg-shapes [marker-end*="arrowhead-paleBlue"] {
-    stroke: var(--bc-engine-arrow-color, rgba(0, 48, 136, 0.4)) !important;
-    opacity: 1 !important;
+.analyse__board.main-board :is(svg.cg-shapes, svg.cg-shapes-below) line:is([marker-end*="arrowhead-pb"], [marker-end*="arrowhead-paleBlue"]) {
+    stroke: var(--bc-engine-arrow-color, #003088) !important;
+    /* Composite the solid shaft and marker before fading the arrow. */
+    opacity: var(--bc-engine-arrow-opacity, 40%) !important;
+}
+
+@container bc-settings style(--bc-arrow-opacity) {
+    .analyse__board.main-board :is(svg.cg-shapes, svg.cg-shapes-below) line[marker-end] {
+        /* Fade the line and its marker together while preserving the arrow's base opacity. */
+        filter: opacity(var(--bc-arrow-opacity));
+    }
 }
 
 .analyse__board.main-board square.last-move,
 main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     background-color: var(--bc-last-move-color, rgba(148, 148, 148, 0.74)) !important;
+}
+
+@container bc-settings style(--bc-king-check-color) {
+    .analyse__board.main-board cg-board > square.check {
+        background-image: radial-gradient(
+            var(--bc-king-check-color) 0%,
+            color-mix(in srgb, var(--bc-king-check-color), black 9.4%) 25%,
+            transparent 89%
+        ) !important;
+    }
+}
+
+@container bc-settings style(--bc-move-destination-color) {
+    .analyse__board.main-board cg-board > square.move-dest {
+        background-image: radial-gradient(
+            var(--bc-move-destination-color) 19%,
+            transparent 20%
+        ) !important;
+    }
+
+    .analyse__board.main-board cg-board > square.oc.move-dest {
+        background-image: radial-gradient(
+            transparent 79%,
+            var(--bc-move-destination-ring-color) 80%
+        ) !important;
+    }
+
+    .analyse__board.main-board cg-board > square.move-dest:is(:hover, .hover) {
+        background: var(--bc-move-destination-ring-color) !important;
+    }
+}
+
+@container bc-settings style(--bc-selected-square-color) {
+    .analyse__board.main-board cg-board > square.selected {
+        background-color: var(--bc-selected-square-color) !important;
+    }
 }
 
 /* Eval Bar */

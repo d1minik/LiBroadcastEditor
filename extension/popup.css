@@ -527,6 +527,33 @@ select:disabled { color: var(--muted); cursor: default; }
 .action-feedback { margin-bottom: 12px; overflow-wrap: anywhere; }
 .action-feedback[data-error], #saveStatus[data-state="error"] { color: var(--accent); }
 
+html.site-options { width: auto; height: auto; overflow: auto; min-height: 100%; }
+.site-options body { height: auto; display: block; }
+.site-options main { max-width: 580px; margin: 0 auto; padding: 28px 16px; }
+.site-list { list-style: none; padding: 0; margin: 0; }
+.site-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+.site-list li + li { border-top: 1px solid var(--field); }
+.site-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; margin-top: 12px; }
+.site-form label { grid-column: 1 / -1; }
+.site-form input[type="text"] { width: 100%; }
+.site-options button {
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--field);
+  white-space: nowrap;
+}
+.site-options button:hover:enabled { background: var(--hover); }
+.site-options button:disabled { opacity: .6; cursor: default; }
+.site-options #siteHint { margin-top: 8px; }
+
 #searchPanel .page-heading { margin-bottom: 6px; }
 #searchCount { margin-bottom: 12px; }
 .search-result { padding: 8px 7px; }

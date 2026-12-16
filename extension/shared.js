@@ -46,11 +46,17 @@
     arrowSecondaryColor: '#882020',
     arrowTertiaryColor: '#003088',
     arrowQuaternaryColor: '#e68f00',
+    arrowOpacity: '100',
     engineArrowColor: '#003088',
     engineArrowOpacity: '40',
     boardRadius: '0',
     lastMoveColor: '#949494',
     lastMoveOpacity: '74',
+    kingCheckColor: '#ff0000',
+    moveDestinationColor: '#14551e',
+    moveDestinationOpacity: '50',
+    selectedSquareColor: '#14551e',
+    selectedSquareOpacity: '50',
     evalBarWidth: '30',
     evalBarRadius: '0',
     evalMarginLeft: '0',
@@ -364,9 +370,15 @@
     return settings;
   }
 
+  // Accept both window.location and a parsed URL. Host access is checked separately.
+  function isBroadcastUrl(url) {
+    return url.protocol === 'https:' && !url.port &&
+      (url.pathname === '/broadcast' || url.pathname.startsWith('/broadcast/'));
+  }
+
   function isLichessPortraitUrl(value) {
     return typeof value === 'string' && value.length < 2048 &&
-      /^https:\/\/image\.lichess\.org\/display\?[\w%=&+./~-]+$/.test(value);
+      /^https:\/\/image\.lichess\.(?:org|dev)\/display\?[\w%=&+./~-]+$/.test(value);
   }
 
   globalScope.LiBroadcastShared = Object.freeze({
@@ -378,6 +390,7 @@
     PLAYER_ORDER_PARTS,
     STORAGE_KEYS,
     getPanelCssVariables,
+    isBroadcastUrl,
     isFontStack,
     isLichessPortraitUrl,
     normalizeSetting,

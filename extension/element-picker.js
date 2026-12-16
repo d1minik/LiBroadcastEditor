@@ -177,7 +177,7 @@
   }
 
   window.navigation?.addEventListener('currententrychange', () => {
-    if (location.href.startsWith('https://lichess.org/broadcast/')) return;
+    if (globalThis.LiBroadcastShared.isBroadcastUrl(location)) return;
     stopPicking?.(false);
     dismissNotice?.();
     selection = undefined;
@@ -186,7 +186,7 @@
   chrome.runtime.onMessage.addListener((request, sender, respond) => {
     if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL('popup.html')) return;
     if (request?.action === 'bc-picker:start') {
-      if (!location.href.startsWith('https://lichess.org/broadcast/') || !document.querySelector(broadcast)) {
+      if (!globalThis.LiBroadcastShared.isBroadcastUrl(location) || !document.querySelector(broadcast)) {
         respond({ ok: false });
         return;
       }

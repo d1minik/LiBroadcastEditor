@@ -9,7 +9,7 @@
   let settings = shared.DEFAULT_SETTINGS;
   let frame = 0;
   let initialChanges = {};
-  const onBroadcastPath = () => location.href.startsWith('https://lichess.org/broadcast/');
+  const onBroadcastPath = () => shared.isBroadcastUrl(location);
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -95,7 +95,9 @@
 
   chrome.runtime.onMessage.addListener((request, sender, respond) => {
     if (request?.action === 'bc-export:portraits' && sender.id === chrome.runtime.id &&
-        sender.url === chrome.runtime.getURL('popup.html')) respond(exportPortraits());
+        sender.url === chrome.runtime.getURL('popup.html')) {
+      respond({ origin: location.origin, portraits: exportPortraits() });
+    }
   });
 
   function readPlayer(row, profiles) {

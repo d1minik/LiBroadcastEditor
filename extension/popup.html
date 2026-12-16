@@ -6,6 +6,7 @@
   <title>LiBroadcastEditor settings</title>
   <link rel="stylesheet" href="popup.css">
   <script defer src="shared.js"></script>
+  <script defer src="site-access.js"></script>
   <script defer src="storage.js"></script>
   <script defer src="styles.js"></script>
   <script type="module" src="popup.js"></script>
@@ -130,6 +131,16 @@
             </div>
           </div>
         </section>
+        <section class="settings-group">
+          <h3>Site access</h3>
+          <div class="group-body">
+            <button type="button" class="file-action" id="manageSites" data-search-label="Manage broadcast sites" data-keywords="site access permission host domain lichess.org lichess.dev">
+              <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#list"></use></svg>
+              <span><strong>Manage broadcast sites</strong><small>See which sites are enabled and add another host.</small></span>
+              <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-right"></use></svg>
+            </button>
+          </div>
+        </section>
       </section>
 
       <section class="tab-panel" id="panel-boardEval" data-tab-panel="boardEval" role="tabpanel" aria-labelledby="tab-boardEval" hidden>
@@ -192,8 +203,38 @@
           </div>
         </section>
         <details class="settings-group">
-          <summary>Last move &amp; arrows<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
+          <summary>Highlights, arrows &amp; circles<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
           <div class="group-body">
+            <div class="setting-row" data-keywords="king in check red glow">
+              <div class="row-label">
+                <label for="kingCheckColor">Check highlight color</label>
+              </div>
+              <input type="color" id="kingCheckColor" data-setting="kingCheckColor">
+            </div>
+            <div class="setting-row" data-keywords="possible moves destination capture dot ring piece selection">
+              <div class="row-label">
+                <label for="moveDestinationColor">Legal move indicator color</label>
+              </div>
+              <input type="color" id="moveDestinationColor" data-setting="moveDestinationColor">
+            </div>
+            <div class="setting-row" data-keywords="possible moves destination capture dot ring transparency">
+              <div class="row-label">
+                <label for="moveDestinationOpacity">Legal move indicator opacity</label>
+              </div>
+              <input type="range" id="moveDestinationOpacity" data-setting="moveDestinationOpacity" min="0" max="100" data-unit="%">
+            </div>
+            <div class="setting-row" data-keywords="selected square active piece selection">
+              <div class="row-label">
+                <label for="selectedSquareColor">Selected piece highlight color</label>
+              </div>
+              <input type="color" id="selectedSquareColor" data-setting="selectedSquareColor">
+            </div>
+            <div class="setting-row" data-keywords="selected square active piece selection transparency">
+              <div class="row-label">
+                <label for="selectedSquareOpacity">Selected piece highlight opacity</label>
+              </div>
+              <input type="range" id="selectedSquareOpacity" data-setting="selectedSquareOpacity" min="0" max="100" data-unit="%">
+            </div>
             <h4>Last move</h4>
             <div class="setting-row">
               <div class="row-label">
@@ -207,28 +248,35 @@
               </div>
               <input type="range" id="lastMoveOpacity" data-setting="lastMoveOpacity" min="0" max="100" data-unit="%">
             </div>
-            <h4>Analysis arrows</h4>
+            <h4>Analysis arrows &amp; circles</h4>
+            <div class="setting-row" data-keywords="all arrows transparency">
+              <div class="row-label">
+                <label for="arrowOpacity">Arrow opacity</label>
+                <small id="arrowOpacityHint">Scales drawn arrows and engine suggestions.</small>
+              </div>
+              <input type="range" id="arrowOpacity" data-setting="arrowOpacity" min="0" max="100" data-unit="%" aria-describedby="arrowOpacityHint">
+            </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="arrowPrimaryColor">Primary arrow</label>
+                <label for="arrowPrimaryColor">Primary color</label>
               </div>
               <input type="color" id="arrowPrimaryColor" data-setting="arrowPrimaryColor">
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="arrowSecondaryColor">Secondary arrow</label>
+                <label for="arrowSecondaryColor">Secondary color</label>
               </div>
               <input type="color" id="arrowSecondaryColor" data-setting="arrowSecondaryColor">
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="arrowTertiaryColor">Third arrow</label>
+                <label for="arrowTertiaryColor">Third color</label>
               </div>
               <input type="color" id="arrowTertiaryColor" data-setting="arrowTertiaryColor">
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="arrowQuaternaryColor">Fourth arrow</label>
+                <label for="arrowQuaternaryColor">Fourth color</label>
               </div>
               <input type="color" id="arrowQuaternaryColor" data-setting="arrowQuaternaryColor">
             </div>
@@ -961,7 +1009,7 @@
           <div class="group-body">
             <button type="button" class="file-action" id="exportStandaloneCss" data-search-label="Export stylesheet">
               <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#file-type-css"></use></svg>
-              <span><strong>Export stylesheet</strong><small>Download a .user.css file for the Stylus manager.</small></span>
+              <span><strong>Export stylesheet</strong><small>The Stylus .user.css file lists all enabled broadcast sites.</small></span>
               <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-right"></use></svg>
             </button>
           </div>
