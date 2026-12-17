@@ -25,6 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('manageSites').addEventListener('click', () => chrome.runtime.openOptionsPage());
   const setSaveStatus = (state, message) => {
     saveStatus.dataset.state = state;
+    if (message) saveStatus.title = message;
+    else saveStatus.removeAttribute('title');
+    saveMessage.classList.toggle('visually-hidden', state !== 'error' && state !== 'invalid');
     if (saveMessage.textContent !== message) saveMessage.textContent = message;
     retryStorage.hidden = state !== 'error';
   };
@@ -636,7 +639,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const updateWriteStatus = () => {
     if (failedKeys.size) setSaveStatus('error', 'Could not save settings');
-    else if (!pendingWrite && !writesInFlight) setSaveStatus('ready', 'Changes saved locally');
+    else if (!pendingWrite && !writesInFlight && !hasInvalidFont()) setSaveStatus('ready', 'Saved locally');
   };
 
   const flushStorageWrite = () => {
@@ -721,7 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       applySettingsToUi(await globalThis.LiBroadcastStorage.readAppearance());
       lastSubmitted = collectSettingsFromUi();
-      setSaveStatus('ready', 'Saves in this browser profile');
+      setSaveStatus('ready', '');
       settingsContent.inert = false;
       initElementPicker(revealSettings);
     } catch (error) {

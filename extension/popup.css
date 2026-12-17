@@ -38,6 +38,14 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 ::selection { color: var(--accent-ink); background: var(--accent); }
 input { caret-color: var(--accent); }
 
@@ -84,6 +92,7 @@ button, input, select { margin: 0; }
   padding: 10px 16px;
   background: var(--rail);
 }
+.brand { display: flex; align-items: center; gap: 5px; }
 .toolbar h1 {
   display: flex;
   align-items: center;
@@ -97,6 +106,9 @@ button, input, select { margin: 0; }
   width: 24px;
   height: 24px;
 }
+#saveStatus { width: 16px; height: 16px; color: var(--muted); }
+#saveStatus .icon { width: 100%; height: 100%; stroke-width: 2.25; visibility: hidden; }
+#saveStatus[data-state="ready"][title] .icon { visibility: visible; }
 .toolbar-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
 /* Keep the original control dimensions with transparent borders. */
 #pickElement {
@@ -525,7 +537,7 @@ select:disabled { color: var(--muted); cursor: default; }
 .file-action strong, .search-result strong { font-size: 12.5px; font-weight: 650; }
 .file-action > .icon:last-child, .search-result .icon { width: 14px; height: 14px; color: var(--muted); }
 .action-feedback { margin-bottom: 12px; overflow-wrap: anywhere; }
-.action-feedback[data-error], #saveStatus[data-state="error"] { color: var(--accent); }
+.action-feedback[data-error], #saveMessage { color: var(--accent); }
 
 html.site-options { width: auto; height: auto; overflow: auto; min-height: 100%; }
 .site-options body { height: auto; display: block; }
@@ -561,7 +573,6 @@ html.site-options { width: auto; height: auto; overflow: auto; min-height: 100%;
 .search-result small { font-size: 11px; color: var(--muted); }
 footer {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
   padding: 8px 17px;
@@ -569,15 +580,13 @@ footer {
   color: var(--muted);
   font-size: 10.5px;
 }
-footer a, #saveStatus, .save-state { display: inline-flex; align-items: center; gap: 6px; }
+footer a { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 #exactEntryHint { display: none; }
-body:has(.exact-input[data-draft]) #saveStatus[data-state="ready"] { display: none; }
-body:has(.exact-input[data-draft]) #saveStatus[data-state="ready"] + #exactEntryHint { display: inline; }
+body:has(.exact-input[data-draft]) #saveStatus .icon { visibility: hidden; }
+body:has(.exact-input[data-draft]) .visually-hidden + #exactEntryHint { display: inline; }
 footer a { color: inherit; text-decoration: none; }
 footer a:hover { color: var(--ink); }
 footer .icon { width: 12px; height: 12px; }
-.status-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--muted); }
-#saveStatus[data-state="saving"] .status-dot, #saveStatus[data-state="error"] .status-dot { background: var(--accent); }
 
 dialog {
   width: min(330px, calc(100% - 32px));

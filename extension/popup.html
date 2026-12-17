@@ -13,7 +13,12 @@
 </head>
 <body>
   <header class="toolbar">
-    <h1><svg class="lichess-mark" aria-hidden="true"><use href="popup-icons.svg#lichess"></use></svg>LiBroadcastEditor</h1>
+    <div class="brand">
+      <h1><svg class="lichess-mark" aria-hidden="true"><use href="popup-icons.svg#lichess"></use></svg>LiBroadcastEditor</h1>
+      <span id="saveStatus" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>
+      </span>
+    </div>
     <div class="toolbar-actions">
       <div class="search-box" role="search">
         <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#search"></use></svg>
@@ -1035,11 +1040,9 @@
   </div>
 
   <footer>
-    <div class="save-state">
-      <span id="saveStatus" role="status"><span class="status-dot"></span><span id="saveMessage">Loading settings…</span></span>
-      <span id="exactEntryHint">Enter to apply · Esc to cancel</span>
-      <button type="button" id="retryStorage" class="text-button" hidden>Retry</button>
-    </div>
+    <span id="saveMessage" class="visually-hidden" role="status">Loading settings…</span>
+    <span id="exactEntryHint">Enter to apply · Esc to cancel</span>
+    <button type="button" id="retryStorage" class="text-button" hidden>Retry</button>
     <span id="pickerStatus" role="status"></span>
     <a href="https://github.com/d1minik" target="_blank" rel="noopener noreferrer">by @d1minik <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#external-link"></use></svg></a>
   </footer>
