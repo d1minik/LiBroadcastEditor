@@ -680,8 +680,8 @@ main.analyse.is-relay:not(:has(.analyse__board.main-board)) .box.relay-tour > .s
 }
 
 @container bc-settings style(--bc-arrow-opacity) {
-    .analyse__board.main-board :is(svg.cg-shapes, svg.cg-shapes-below) line[marker-end] {
-        /* Apply the global setting on top of each arrow's own opacity. */
+    .analyse__board.main-board :is(svg.cg-shapes, svg.cg-shapes-below) :is(line[marker-end], circle[fill="none"]) {
+        /* Scale each mark's own opacity, including previews. */
         filter: opacity(var(--bc-arrow-opacity));
     }
 }
