@@ -468,8 +468,15 @@ main.analyse.is-relay {
     }
 }
 
-/* Keep enlarged in-board labels in the square corners and above the pieces. */
-@container bc-settings style(--bc-board-coordinate-scale) and (not style(--bc-board-coordinate-scale: 100%)) {
+/* Outside labels sit beyond the container. Keep clipping on the playing surface itself. */
+@container bc-settings style(--bc-display-board-coords: flex) {
+    .coords-out .is2d .analyse__board.main-board :is(.cg-wrap, cg-container) {
+        overflow: visible !important;
+    }
+}
+
+/* Rounded corners also need clearance at the native label size. */
+@container bc-settings (not style(--bc-board-coordinate-scale: 100%)) or (not style(--bc-board-radius: 0px)) {
     .coords-in .is2d .analyse__board.main-board coords:is(.files, .ranks) {
         zoom: 100% !important;
         z-index: 5;
