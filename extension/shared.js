@@ -7,7 +7,7 @@
     rating: Object.freeze(['rating'])
   });
   const DEFAULT_PLAYER_ORDER = PLAYER_ORDER_ITEMS.join(',');
-  // Lichess's dark-theme gold, also used in the popup where --c-brag is unavailable.
+  // The popup's panel previews need a fallback for Lichess's --c-brag.
   const LICHESS_GOLD = '#bf811d';
 
   const DEFAULT_SETTINGS = Object.freeze({

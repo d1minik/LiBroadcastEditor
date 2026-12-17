@@ -13,7 +13,8 @@
     const customMoveDestination = usesCustomValue('moveDestinationColor') || usesCustomValue('moveDestinationOpacity');
     const customSelectedSquare = usesCustomValue('selectedSquareColor') || usesCustomValue('selectedSquareOpacity');
     const moveOpacity = Number(s.moveDestinationOpacity);
-    // Rings and hover share Lichess's softer paint at the midpoint. Both reach the chosen endpoints.
+    // Lichess uses 30% for capture rings and hover fills at 50% dot opacity.
+    // Keep that midpoint and let the slider reach 0% and 100% for all three.
     const moveRingOpacity = moveOpacity - 0.4 * Math.min(moveOpacity, 100 - moveOpacity);
     const leftPadding = (hidden, value) => px(hidden && Number(value) === 0 ? 12 : value);
     const shift = Number(s.evalBarWidth) - Number(shared.DEFAULT_SETTINGS.evalBarWidth)
