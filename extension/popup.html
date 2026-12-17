@@ -22,7 +22,7 @@
     <div class="toolbar-actions">
       <div class="search-box" role="search">
         <svg class="icon" aria-hidden="true"><use href="popup-icons.svg#search"></use></svg>
-        <input type="search" id="settingSearch" aria-label="Find a setting" placeholder="Find a setting" autocomplete="off" spellcheck="false">
+        <input type="search" id="settingSearch" aria-label="Find a setting" placeholder="Search" autocomplete="off" spellcheck="false">
         <kbd aria-hidden="true">/</kbd>
         <button type="button" id="clearSearch" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="popup-icons.svg#x"></use></svg></button>
       </div>
@@ -212,13 +212,10 @@
                 <div class="row-label">
                   <label for="boardCoordinateColor">Coordinate color</label>
                 </div>
-                <input type="color" id="boardCoordinateColor" data-setting="boardCoordinateColor">
-              </div>
-              <div class="setting-row" data-keywords="rank file labels transparency">
-                <div class="row-label">
-                  <label for="boardCoordinateOpacity">Coordinate opacity</label>
+                <div class="color-opacity">
+                  <input type="color" id="boardCoordinateColor" data-setting="boardCoordinateColor">
+                  <input type="range" id="boardCoordinateOpacity" data-setting="boardCoordinateOpacity" min="0" max="100" data-unit="%" aria-label="Coordinate opacity">
                 </div>
-                <input type="range" id="boardCoordinateOpacity" data-setting="boardCoordinateOpacity" min="0" max="100" data-unit="%">
               </div>
             </div>
             <div class="setting-row">
@@ -230,11 +227,38 @@
           </div>
         </section>
         <details class="settings-group">
-          <summary>Highlights, arrows &amp; circles<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
+          <summary>Highlights<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
           <div class="group-body">
+            <div class="setting-row" data-keywords="highlight">
+              <div class="row-label">
+                <label for="lastMoveColor">Last move</label>
+              </div>
+              <div class="color-opacity">
+                <input type="color" id="lastMoveColor" data-setting="lastMoveColor">
+                <input type="range" id="lastMoveOpacity" data-setting="lastMoveOpacity" min="0" max="100" data-unit="%" aria-label="Last move opacity">
+              </div>
+            </div>
+            <div class="setting-row" data-keywords="active piece selection highlight">
+              <div class="row-label">
+                <label for="selectedSquareColor">Selected piece</label>
+              </div>
+              <div class="color-opacity">
+                <input type="color" id="selectedSquareColor" data-setting="selectedSquareColor">
+                <input type="range" id="selectedSquareOpacity" data-setting="selectedSquareOpacity" min="0" max="100" data-unit="%" aria-label="Selected piece highlight opacity">
+              </div>
+            </div>
+            <div class="setting-row" data-keywords="possible moves destination capture dot ring piece selection indicator">
+              <div class="row-label">
+                <label for="moveDestinationColor">Legal moves</label>
+              </div>
+              <div class="color-opacity">
+                <input type="color" id="moveDestinationColor" data-setting="moveDestinationColor">
+                <input type="range" id="moveDestinationOpacity" data-setting="moveDestinationOpacity" min="0" max="100" data-unit="%" aria-label="Legal move indicator opacity">
+              </div>
+            </div>
             <div class="setting-row" data-keywords="king in check red glow">
               <div class="row-label">
-                <label for="kingCheckColor">Check highlight color</label>
+                <label for="kingCheckColor">Check highlight</label>
               </div>
               <input type="color" id="kingCheckColor" data-setting="kingCheckColor">
             </div>
@@ -244,44 +268,11 @@
               </div>
               <input type="color" id="promotionHoverColor" data-setting="promotionHoverColor">
             </div>
-            <div class="setting-row" data-keywords="possible moves destination capture dot ring piece selection">
-              <div class="row-label">
-                <label for="moveDestinationColor">Legal move indicator color</label>
-              </div>
-              <input type="color" id="moveDestinationColor" data-setting="moveDestinationColor">
-            </div>
-            <div class="setting-row" data-keywords="possible moves destination capture dot ring transparency">
-              <div class="row-label">
-                <label for="moveDestinationOpacity">Legal move indicator opacity</label>
-              </div>
-              <input type="range" id="moveDestinationOpacity" data-setting="moveDestinationOpacity" min="0" max="100" data-unit="%">
-            </div>
-            <div class="setting-row" data-keywords="selected square active piece selection">
-              <div class="row-label">
-                <label for="selectedSquareColor">Selected piece highlight color</label>
-              </div>
-              <input type="color" id="selectedSquareColor" data-setting="selectedSquareColor">
-            </div>
-            <div class="setting-row" data-keywords="selected square active piece selection transparency">
-              <div class="row-label">
-                <label for="selectedSquareOpacity">Selected piece highlight opacity</label>
-              </div>
-              <input type="range" id="selectedSquareOpacity" data-setting="selectedSquareOpacity" min="0" max="100" data-unit="%">
-            </div>
-            <h4>Last move</h4>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="lastMoveColor">Highlight color</label>
-              </div>
-              <input type="color" id="lastMoveColor" data-setting="lastMoveColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="lastMoveOpacity">Highlight opacity</label>
-              </div>
-              <input type="range" id="lastMoveOpacity" data-setting="lastMoveOpacity" min="0" max="100" data-unit="%">
-            </div>
-            <h4>Analysis arrows &amp; circles</h4>
+          </div>
+        </details>
+        <details class="settings-group">
+          <summary>Arrows &amp; circles<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
+          <div class="group-body">
             <div class="setting-row" data-keywords="all arrows transparency">
               <div class="row-label">
                 <label for="arrowOpacity">Arrow opacity</label>
@@ -289,42 +280,40 @@
               </div>
               <input type="range" id="arrowOpacity" data-setting="arrowOpacity" min="0" max="100" data-unit="%" aria-describedby="arrowOpacityHint">
             </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="arrowPrimaryColor">Primary color</label>
+            <div class="brush-colors">
+              <div class="setting-row" data-keywords="analysis brush">
+                <div class="row-label">
+                  <label for="arrowPrimaryColor">Primary<span class="visually-hidden"> color</span></label>
+                </div>
+                <input type="color" id="arrowPrimaryColor" data-setting="arrowPrimaryColor">
               </div>
-              <input type="color" id="arrowPrimaryColor" data-setting="arrowPrimaryColor">
+              <div class="setting-row" data-keywords="analysis brush">
+                <div class="row-label">
+                  <label for="arrowSecondaryColor">Secondary<span class="visually-hidden"> color</span></label>
+                </div>
+                <input type="color" id="arrowSecondaryColor" data-setting="arrowSecondaryColor">
+              </div>
+              <div class="setting-row" data-keywords="analysis brush">
+                <div class="row-label">
+                  <label for="arrowTertiaryColor">Third<span class="visually-hidden"> color</span></label>
+                </div>
+                <input type="color" id="arrowTertiaryColor" data-setting="arrowTertiaryColor">
+              </div>
+              <div class="setting-row" data-keywords="analysis brush">
+                <div class="row-label">
+                  <label for="arrowQuaternaryColor">Fourth<span class="visually-hidden"> color</span></label>
+                </div>
+                <input type="color" id="arrowQuaternaryColor" data-setting="arrowQuaternaryColor">
+              </div>
             </div>
-            <div class="setting-row">
+            <div class="setting-row" data-keywords="suggested move analysis">
               <div class="row-label">
-                <label for="arrowSecondaryColor">Secondary color</label>
+                <label for="engineArrowColor">Engine suggestion</label>
               </div>
-              <input type="color" id="arrowSecondaryColor" data-setting="arrowSecondaryColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="arrowTertiaryColor">Third color</label>
+              <div class="color-opacity">
+                <input type="color" id="engineArrowColor" data-setting="engineArrowColor">
+                <input type="range" id="engineArrowOpacity" data-setting="engineArrowOpacity" min="0" max="100" data-unit="%" aria-label="Engine suggestion opacity">
               </div>
-              <input type="color" id="arrowTertiaryColor" data-setting="arrowTertiaryColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="arrowQuaternaryColor">Fourth color</label>
-              </div>
-              <input type="color" id="arrowQuaternaryColor" data-setting="arrowQuaternaryColor">
-            </div>
-            <h4>Engine suggestion</h4>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="engineArrowColor">Suggested move color</label>
-              </div>
-              <input type="color" id="engineArrowColor" data-setting="engineArrowColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="engineArrowOpacity">Suggested move opacity</label>
-              </div>
-              <input type="range" id="engineArrowOpacity" data-setting="engineArrowOpacity" min="0" max="100" data-unit="%">
             </div>
           </div>
         </details>
@@ -370,15 +359,12 @@
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="evalZeroColor">Midline color</label>
+                <label for="evalZeroColor">Midline</label>
               </div>
-              <input type="color" id="evalZeroColor" data-setting="evalZeroColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="evalZeroOpacity">Midline opacity</label>
+              <div class="color-opacity">
+                <input type="color" id="evalZeroColor" data-setting="evalZeroColor">
+                <input type="range" id="evalZeroOpacity" data-setting="evalZeroOpacity" min="0" max="100" data-unit="%" aria-label="Midline opacity">
               </div>
-              <input type="range" id="evalZeroOpacity" data-setting="evalZeroOpacity" min="0" max="100" data-unit="%">
             </div>
             <div class="setting-row">
               <div class="row-label">

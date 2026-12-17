@@ -8,7 +8,7 @@ const routes = {
   player: ['playerProfileHeight', 'playerInfoLayout', 'nameFontPreset'],
   whiteClock: ['clockWhiteColor', 'clockBorderWidth'],
   blackClock: ['clockBlackColor', 'clockBorderWidth'],
-  board: ['useCustomBoardColors', 'lastMoveColor'],
+  board: ['useCustomBoardColors', 'lastMoveColor', 'arrowOpacity'],
   eval: ['evalBarWidth'],
   header: ['hideHeader'],
   games: ['boardListTextScale'],

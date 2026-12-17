@@ -111,8 +111,8 @@ function initNavigation(elements) {
     return [...panel.querySelectorAll('.setting-row, [data-search-label]')].map(row => {
       const heading = row.closest('.settings-group')?.querySelector('h3, summary');
       const group = (heading?.querySelector('.group-name') || heading)?.textContent.trim();
-      const field = row.querySelector('[data-setting]');
-      const keyWords = field?.id.replace(/([a-z])([A-Z])/g, '$1 $2') || '';
+      const keyWords = [...row.querySelectorAll('[data-setting]')]
+        .map(field => field.id.replace(/([a-z])([A-Z])/g, '$1 $2')).join(' ');
       return {
         row, panel, path: [section, group].filter(Boolean).join(' / '),
         label: () => row.dataset.searchLabel || row.querySelector('.row-label label, .field-label').textContent,
@@ -122,6 +122,7 @@ function initNavigation(elements) {
   });
 
   function goToResult(entry) {
+    const wantsOpacity = /opacity|transparen/i.test(search.value);
     showSection(entry.panel.dataset.tabPanel);
     let row = entry.row;
     const missing = [];
@@ -141,14 +142,15 @@ function initNavigation(elements) {
     if (group) group.open = true;
     row.classList.add('search-target');
     highlighted = row;
-    const control = row.matches('button') ? row : row.querySelector('select, input, ol');
+    const opacity = wantsOpacity && row.querySelector('.color-opacity input[type="range"]');
+    const control = opacity || (row.matches('button') ? row : row.querySelector('select, input, ol'));
     if (control.disabled) row.tabIndex = -1;
     (control.disabled ? row : control).focus({ preventScroll: true });
     row.scrollIntoView({ block: 'nearest' });
   }
 
   function updateSearch() {
-    const normalize = text => text.toLowerCase().replaceAll('colour', 'color');
+    const normalize = text => text.toLowerCase().replaceAll('colour', 'color').replaceAll('transparency', 'opacity');
     const query = normalize(search.value.trim());
     clear.hidden = !search.value;
     if (!query) {
@@ -322,7 +324,7 @@ function initValueControl(input) {
     }
     if (!editor.hasAttribute('data-draft') && editor.value !== displayed()) editor.value = displayed();
     // The spacing labels also follow changes to the player item order.
-    const name = label.textContent + ', ' + valueKind;
+    const name = (input.getAttribute('aria-label') || label.textContent) + ', ' + valueKind;
     if (editor.getAttribute('aria-label') !== name) editor.setAttribute('aria-label', name);
     if (isRange) {
       input.setAttribute('aria-valuetext', input.value + (unit === '%' ? '%' : ' ' + unit));

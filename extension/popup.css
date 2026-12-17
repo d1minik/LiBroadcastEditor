@@ -41,6 +41,7 @@
 [hidden] { display: none !important; }
 .visually-hidden {
   position: absolute;
+  inset: 0 auto auto 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -440,6 +441,20 @@ input[type="range"]::-webkit-slider-thumb {
 .exact-input[type="number"] { appearance: textfield; text-align: right; }
 .exact-input::-webkit-inner-spin-button, .exact-input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .color-control { width: 100px; }
+.brush-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(184px, 1fr));
+  column-gap: 24px;
+}
+.color-opacity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius);
+  background: var(--field);
+}
+.color-opacity .range-control { width: calc(var(--control-width) - 20px); gap: 6px; }
+.color-opacity .range-control .exact-field { width: 54px; }
 .color-control .exact-field { flex: 1; min-width: 0; height: 100%; padding: 0 5px; border: 0; background: none; }
 .color-swatch { position: relative; display: grid; place-items: center; flex: none; width: 29px; height: 100%; border-right: 1px solid transparent; }
 .color-swatch::before { content: ""; width: 17px; height: 17px; border-radius: var(--radius-small); background: var(--swatch); }
@@ -663,6 +678,15 @@ input[type="range"]:focus-visible { --track: var(--canvas); border-radius: var(-
   .primary-fields > .group-body { padding-inline: 9px; }
   .palette-editor { column-gap: 9px; }
   .palette-sample { width: 52px; }
+}
+
+@media (max-width: 370px), (min-width: 461px) and (max-width: 490px) {
+  .setting-row:has(> .color-opacity) { grid-template-columns: 1fr; row-gap: 4px; }
+  .color-opacity .range-control { flex: 1; }
+}
+
+@media (min-width: 461px) and (max-width: 490px) {
+  .search-box kbd { display: none; }
 }
 
 @media (max-width: 350px) {
