@@ -1,5 +1,17 @@
 const shared = globalThis.LiBroadcastShared;
-const sites = globalThis.LiBroadcastSites;
+const origins = shared.BROADCAST_ORIGINS;
+
+function stylesheetScope(origins) {
+  return '@-moz-document ' + origins.flatMap(origin => {
+    const path = origin + '/broadcast';
+    return [
+      `url("${path}")`,
+      `url-prefix("${path}/")`,
+      `url-prefix("${path}?")`,
+      `url-prefix("${path}#")`
+    ];
+  }).join(', ') + ' {';
+}
 
 async function readPackagedStylesheet(filename) {
   const response = await fetch(chrome.runtime.getURL(filename));
@@ -43,13 +55,11 @@ function portraitRules({ chapter, player, color, source }) {
 
 export async function buildStandaloneCssExport(settings, generatedAt) {
   const appearance = shared.normalizeSettings(settings);
-  const [content, standalone, additionalOrigins, game] = await Promise.all([
+  const [content, standalone, game] = await Promise.all([
     readPackagedStylesheet('content.css'),
     readPackagedStylesheet('standalone.css'),
-    sites.getAdditionalOrigins(),
     appearance.hideLiveboardPhoto ? null : getExportPortraits()
   ]);
-  const origins = [...sites.builtInOrigins, ...additionalOrigins];
   const portraits = origins.includes(game?.origin) ? game.portraits : [];
   const vars = globalThis.LiBroadcastStyles.buildStyleVariables(appearance);
   // Lichess nests the title inside the name in native mini-board rows.
@@ -69,7 +79,7 @@ export async function buildStandaloneCssExport(settings, generatedAt) {
     '@license      All rights reserved',
     '@description  Local presentation of Lichess broadcast boards and player rows.',
     '==/UserStyle== */',
-    sites.stylesheetScope(origins),
+    stylesheetScope(origins),
     `/* Exported by LiBroadcastEditor ${chrome.runtime.getManifest().version} on ${generatedAt.toISOString()}. */`,
     '/* Install as UserCSS, or paste the entire file into the Stylus Mozilla-format importer. */',
     '/* Open Liveboard once if prompted. Mini-boards use the players and clocks supplied by Lichess. */',
@@ -85,7 +95,7 @@ export async function buildStandaloneCssExport(settings, generatedAt) {
   ];
   // Chapter and player identifiers may also exist on a different broadcast host.
   if (portraits.length) {
-    lines.push('', sites.stylesheetScope([game.origin]), ...portraits.map(portraitRules), '}');
+    lines.push('', stylesheetScope([game.origin]), ...portraits.map(portraitRules), '}');
   }
   return { cssText: lines.join('\n') + '\n', portraits };
 }

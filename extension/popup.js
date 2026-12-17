@@ -22,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const retryStorage = document.getElementById('retryStorage');
   const settingsContent = document.getElementById('settingsContent');
   const presetFeedback = document.getElementById('presetFeedback');
-  document.getElementById('manageSites').addEventListener('click', () => chrome.runtime.openOptionsPage());
   const setSaveStatus = (state, message) => {
     saveStatus.dataset.state = state;
     if (message) saveStatus.title = message;

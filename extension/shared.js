@@ -376,9 +376,11 @@
     return settings;
   }
 
-  // Accept both window.location and a parsed URL. Host access is checked separately.
+  const BROADCAST_ORIGINS = Object.freeze(['https://lichess.org', 'https://lichess.dev']);
+
+  // Accept both window.location and a parsed URL.
   function isBroadcastUrl(url) {
-    return url.protocol === 'https:' && !url.port &&
+    return BROADCAST_ORIGINS.includes(url.origin) &&
       (url.pathname === '/broadcast' || url.pathname.startsWith('/broadcast/'));
   }
 
@@ -388,6 +390,7 @@
   }
 
   globalScope.LiBroadcastShared = Object.freeze({
+    BROADCAST_ORIGINS,
     DEFAULT_PLAYER_ORDER,
     DEFAULT_SETTINGS,
     FONT_PRESETS,
