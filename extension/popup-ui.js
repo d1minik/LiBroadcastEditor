@@ -121,8 +121,7 @@ function initNavigation(elements) {
     });
   });
 
-  function goToResult(entry) {
-    const wantsOpacity = /opacity|transparen/i.test(search.value);
+  function goToResult(entry, words) {
     showSection(entry.panel.dataset.tabPanel);
     let row = entry.row;
     const missing = [];
@@ -142,8 +141,11 @@ function initNavigation(elements) {
     if (group) group.open = true;
     row.classList.add('search-target');
     highlighted = row;
-    const opacity = wantsOpacity && row.querySelector('.color-opacity input[type="range"]');
-    const control = opacity || (row.matches('button') ? row : row.querySelector('select, input, ol, button[data-setting]'));
+    const wants = term => words.some(word => word.length >= 3 && term.startsWith(word));
+    let control;
+    if (wants('opacity')) control = row.querySelector('.color-opacity input[type="range"]');
+    if (wants('bold') || wants('weight')) control = row.querySelector('#boardCoordinateBold');
+    control ??= row.matches('button') ? row : row.querySelector('select, input, ol, button[data-setting]');
     if (control.disabled) row.tabIndex = -1;
     (control.disabled ? row : control).focus({ preventScroll: true });
     row.scrollIntoView({ block: 'nearest' });
@@ -190,7 +192,7 @@ function initNavigation(elements) {
       path.textContent = entry.path;
       body.append(label, path);
       button.append(body, popupIcon('arrow-right'));
-      button.addEventListener('click', () => goToResult(entry));
+      button.addEventListener('click', () => goToResult(entry, words));
       fragment.append(button);
     }
     results.replaceChildren(fragment);
