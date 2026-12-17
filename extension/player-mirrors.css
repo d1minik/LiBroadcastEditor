@@ -58,12 +58,6 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile-wrap {
     height: calc(var(--bc-liveboard-scale, 0.82) * var(--bc-liveboard-player-profile-height, 45px)) !important;
     overflow: visible !important;
     box-sizing: border-box !important;
-
-    /* A second copy can restore its rows one frame before we yield to it. */
-    &.bc-liveboard-profile-top ~ .bc-liveboard-profile-top,
-    &.bc-liveboard-profile-bot ~ .bc-liveboard-profile-bot {
-        display: none !important;
-    }
 }
 
 main.analyse.is-relay .mchat .chat-liveboard .bc-liveboard-profile.relay-board-player,
@@ -265,11 +259,6 @@ main.analyse.is-relay .mchat-mod .chat-liveboard .bc-liveboard-profile.relay-boa
     height: calc(var(--bc-liveboard-scale, 0.82) * var(--bc-liveboard-player-profile-height, 45px)) !important;
     overflow: visible !important;
     box-sizing: border-box !important;
-
-    &.bc-multiboard-profile-top ~ .bc-multiboard-profile-top,
-    &.bc-multiboard-profile-bot ~ .bc-multiboard-profile-bot {
-        display: none !important;
-    }
 }
 
 :scope.bc-multiboard-page main.analyse.is-relay .box.relay-tour > .study__multiboard .now-playing .bc-multiboard-profile.relay-board-player {

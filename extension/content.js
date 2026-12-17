@@ -9,7 +9,6 @@
   const mirrorWrappers = ':scope > :is(.bc-liveboard-profile-wrap, .bc-multiboard-profile-wrap)';
   const pieceTypes = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
   const renderedGames = new Map();
-  const removedMirrors = new WeakSet();
   const liveboardRequests = new WeakMap();
   let settings = shared.DEFAULT_SETTINGS;
   let frame = 0;
@@ -216,52 +215,36 @@
     });
   }
 
-  function clearGame(game, { keepClasses = false } = {}) {
+  function clearGame(game) {
     const state = renderedGames.get(game);
     if (!state) return;
     for (const view of state.views) view.wrap.remove();
-    if (!keepClasses) setGameClasses(game, state.kind, state.rows, false);
+    setGameClasses(game, state.kind, state.rows, false);
     renderedGames.delete(game);
   }
 
-  // Installed copies run in separate JS worlds. Stale mirrors stay removed,
-  // but a running copy puts its own nodes back immediately before the rows.
-  function restoredByOtherCopy(wraps, rows, kind) {
-    if (wraps.length !== 2 || rows.length !== 2) return false;
-    if (!wraps.some(wrap => removedMirrors.has(wrap))) return false;
-    return wraps.every((wrap, i) => wrap.nextElementSibling === rows[i] &&
-      wrap.classList.contains(`bc-${kind}-profile-${i === 0 ? 'top' : 'bot'}`));
-  }
-
-  // Return false only if another copy is managing this game's layout.
   function syncGame(game, kind, main) {
     const rows = Array.from(game.querySelectorAll(':scope > .mini-game__player'));
+    const profiles = kind === 'liveboard' ? mainProfiles(game, main) : [];
+    const players = rows.map(row => readPlayer(row, profiles));
     let state = renderedGames.get(game);
-    const foreign = Array.from(game.querySelectorAll(mirrorWrappers))
-      .filter(wrap => !state?.views.some(view => view.wrap === wrap));
-    if (restoredByOtherCopy(foreign, rows, kind)) {
-      clearGame(game, { keepClasses: true });
-      return false;
-    }
-    for (const wrap of foreign) {
-      removedMirrors.add(wrap);
-      wrap.remove();
-    }
     if (state && (state.kind !== kind || state.rows.some((row, i) => row !== rows[i]))) {
       clearGame(game);
       state = undefined;
     }
-    const profiles = kind === 'liveboard' ? mainProfiles(game, main) : [];
-    const players = rows.map(row => readPlayer(row, profiles));
+    // Only keep the mirrors managed by this instance. An earlier instance can
+    // leave its markup behind when Chrome reloads the extension.
+    for (const wrap of game.querySelectorAll(mirrorWrappers)) {
+      if (!state?.views.some(view => view.wrap === wrap)) wrap.remove();
+    }
     if (rows.length !== 2 || players.some(player => !player)) {
       clearGame(game);
       setGameClasses(game, kind, rows, false);
-      return true;
+      return;
     }
     const views = players.map((player, i) => syncProfile(state?.views[i], rows[i], player, kind, i === 0));
     setGameClasses(game, kind, rows, true);
     renderedGames.set(game, { kind, rows, views });
-    return true;
   }
 
   function selectLiveboard(main) {
@@ -295,18 +278,13 @@
       const games = new Set();
       if (main) {
         if (initialChanges === null) selectLiveboard(main);
-        const kind = standalone ? 'multiboard' : 'liveboard';
+        for (const profile of main.querySelectorAll(mainBoardSelector + ' .relay-board-player')) {
+          syncFlag(profile, profile.querySelector('.info-split'), 'bc-mainboard-auto-hide-flag', settings.hideFlagOption);
+        }
         const selector = standalone ? '.box.relay-tour > .study__multiboard .now-playing .mini-game' : '.chat-liveboard .mini-game';
-        let otherCopyActive = false;
         for (const game of main.querySelectorAll(selector)) {
           games.add(game);
-          if (!syncGame(game, kind, main)) otherCopyActive = true;
-        }
-        // Only one copy should toggle the main board's overflow classes, too.
-        if (!otherCopyActive) {
-          for (const profile of main.querySelectorAll(mainBoardSelector + ' .relay-board-player')) {
-            syncFlag(profile, profile.querySelector('.info-split'), 'bc-mainboard-auto-hide-flag', settings.hideFlagOption);
-          }
+          syncGame(game, standalone ? 'multiboard' : 'liveboard', main);
         }
       }
       for (const game of renderedGames.keys()) if (!games.has(game)) clearGame(game);
