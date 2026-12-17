@@ -57,6 +57,7 @@
     lastMoveColor: '#949494',
     lastMoveOpacity: '74',
     kingCheckColor: '#ff0000',
+    hideUnknownResultMarker: false,
     promotionHoverColor: '',
     moveDestinationColor: '#14551e',
     moveDestinationOpacity: '50',

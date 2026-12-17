@@ -701,6 +701,14 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     }
 }
 
+@container bc-settings style(--bc-hide-unknown-result-marker: true) {
+    /* Lichess's fallback result icon has no class. Match its cross path
+       so other result icons and custom Chessground annotations stay visible. */
+    .analyse__board.main-board svg.cg-custom-svgs > g > g > svg:has(> g > path[d^="M18 18h12l20 20 20-20h12v12"]) {
+        display: none !important;
+    }
+}
+
 @container bc-settings style(--bc-promotion-hover-color) {
     /* Lichess uses its accent for the inset shadow on the hovered choice. */
     .analyse__board.main-board #promotion-choice > square:hover {
