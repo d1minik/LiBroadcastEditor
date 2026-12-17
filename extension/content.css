@@ -663,6 +663,13 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     }
 }
 
+@container bc-settings style(--bc-promotion-hover-color) {
+    /* Lichess uses its accent for the inset shadow on the hovered choice. */
+    .analyse__board.main-board #promotion-choice > square:hover {
+        --c-accent: var(--bc-promotion-hover-color);
+    }
+}
+
 @container bc-settings style(--bc-move-destination-color) {
     .analyse__board.main-board cg-board > square.move-dest {
         background-image: radial-gradient(

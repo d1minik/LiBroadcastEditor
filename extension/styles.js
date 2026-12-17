@@ -59,6 +59,7 @@
       '--bc-engine-arrow-opacity': s.engineArrowOpacity + '%',
       '--bc-last-move-color': colorWithOpacity(s.lastMoveColor, s.lastMoveOpacity),
       '--bc-king-check-color': usesCustomValue('kingCheckColor') ? s.kingCheckColor : '',
+      '--bc-promotion-hover-color': s.promotionHoverColor,
       '--bc-move-destination-color': customMoveDestination ? colorWithOpacity(s.moveDestinationColor, moveOpacity) : '',
       '--bc-move-destination-ring-color': customMoveDestination ? colorWithOpacity(s.moveDestinationColor, moveRingOpacity) : '',
       '--bc-selected-square-color': customSelectedSquare ? colorWithOpacity(s.selectedSquareColor, s.selectedSquareOpacity) : '',

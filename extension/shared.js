@@ -53,6 +53,7 @@
     lastMoveColor: '#949494',
     lastMoveOpacity: '74',
     kingCheckColor: '#ff0000',
+    promotionHoverColor: '',
     moveDestinationColor: '#14551e',
     moveDestinationOpacity: '50',
     selectedSquareColor: '#14551e',

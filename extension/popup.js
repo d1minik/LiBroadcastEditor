@@ -117,7 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const FONT_INPUT_KEYS = new Set(['nameFont', 'clockFont', 'liveboardNameFont', 'liveboardTitleFont', 'liveboardClockFont']);
   const hasInvalidFont = () => [...FONT_INPUT_KEYS].some(key => !shared.isFontStack(elements[key].value));
   const OPTIONAL_COLOR_INPUT_FALLBACKS = {
-    nameColor: '#ffffff'
+    nameColor: '#ffffff',
+    promotionHoverColor: '#d64f00'
   };
   const GENERIC_FONT_FAMILIES = new Set([
     'serif',
@@ -459,7 +460,8 @@ document.addEventListener('DOMContentLoaded', () => {
     syncInheritedLiveboardRadiusControls();
     updatePlayerOrderGapLabels();
     for (const [key, button] of inheritButtons) {
-      button.hidden = key === 'nameColor' ? elements[key].dataset.customized !== '1' : elements[key].dataset.inherit !== '0';
+      button.hidden = Object.hasOwn(OPTIONAL_COLOR_INPUT_FALLBACKS, key)
+        ? elements[key].dataset.customized !== '1' : elements[key].dataset.inherit !== '0';
     }
     const settings = collectSettingsFromUi();
     refreshView(resetDrafts, settings);
@@ -697,18 +699,19 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const inheritButtons = new Map();
-  for (const key of [...Object.keys(LIVEBOARD_RADIUS_INHERIT_MAP), 'nameColor']) {
+  for (const key of [...Object.keys(LIVEBOARD_RADIUS_INHERIT_MAP), ...Object.keys(OPTIONAL_COLOR_INPUT_FALLBACKS)]) {
     const input = elements[key];
+    const optionalColor = Object.hasOwn(OPTIONAL_COLOR_INPUT_FALLBACKS, key);
     const label = input.closest('.setting-row').querySelector('.row-label');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'text-button';
-    button.textContent = key === 'nameColor' ? 'Use Lichess default' : 'Use main board radius';
+    button.textContent = optionalColor ? 'Use Lichess default' : 'Use main board radius';
     button.setAttribute('aria-label', button.textContent + ' for ' + label.textContent.trim().toLowerCase());
     button.addEventListener('click', () => {
-      if (key === 'nameColor') {
+      if (optionalColor) {
         input.dataset.customized = '0';
-        input.value = OPTIONAL_COLOR_INPUT_FALLBACKS.nameColor;
+        input.value = OPTIONAL_COLOR_INPUT_FALLBACKS[key];
       } else {
         input.dataset.inherit = '1';
       }
