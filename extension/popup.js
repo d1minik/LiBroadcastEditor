@@ -451,7 +451,9 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (Object.prototype.hasOwnProperty.call(LIVEBOARD_RADIUS_INHERIT_MAP, key)) {
         settings[key] = elements[key].dataset.inherit === '0' ? elements[key].value : '';
       } else if (FONT_INPUT_KEYS.has(key)) {
-        settings[key] = resolveFontSetting(elements[key].value).label;
+        // Leave an invalid draft out of the write so other controls still save.
+        const font = shared.normalizeSetting(key, elements[key].value);
+        if (font !== undefined) settings[key] = font;
       } else {
         settings[key] = elements[key].value;
       }
@@ -651,7 +653,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const updateWriteStatus = () => {
     if (failedKeys.size) setSaveStatus('error', 'Could not save settings');
-    else if (!pendingWrite && !writesInFlight && !hasInvalidFont()) setSaveStatus('ready', 'Saved locally');
+    else if (hasInvalidFont()) setSaveStatus('invalid', 'Check the custom font name');
+    else if (pendingWrite || writesInFlight) setSaveStatus('saving', 'Saving…');
+    else setSaveStatus('ready', 'Saved locally');
   };
 
   const flushStorageWrite = () => {
@@ -690,13 +694,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const saveSettings = ({ throttle = false } = {}) => {
-    if (hasInvalidFont()) {
-      setSaveStatus('invalid', 'Check the custom font name');
-      return;
-    }
     const settings = refreshControls();
     pendingWrite = { settings, revision: ++editRevision };
-    setSaveStatus('saving', 'Saving…');
+    updateWriteStatus();
     if (throttle) {
       writeTimer ??= setTimeout(flushStorageWrite, STORAGE_WRITE_INTERVAL_MS);
     } else {
@@ -815,9 +815,16 @@ document.addEventListener('DOMContentLoaded', () => {
     control.addEventListener('change', markCustomized, true);
   }
 
+  const settingsForExport = () => {
+    if (!hasInvalidFont()) return collectSettingsFromUi();
+    showPresetFeedback('Correct the custom font name before exporting.', true);
+    return null;
+  };
+
   if (exportCssButton) {
     exportCssButton.addEventListener('click', () => {
-      const settings = collectSettingsFromUi();
+      const settings = settingsForExport();
+      if (!settings) return;
       const cssText = buildCssExportText(settings);
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       triggerCssDownload(`libroadcasteditor-settings-${timestamp}.css`, cssText);
@@ -827,13 +834,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (exportStandaloneCssButton) {
     exportStandaloneCssButton.addEventListener('click', async () => {
-      if (hasInvalidFont()) {
-        showPresetFeedback('Correct the custom font name before exporting.', true);
-        return;
-      }
+      const settings = settingsForExport();
+      if (!settings) return;
       exportStandaloneCssButton.disabled = true;
       try {
-        const settings = collectSettingsFromUi();
         const generatedAt = new Date();
         const { cssText, portraits } = await buildStandaloneCssExport(settings, generatedAt);
         const timestamp = generatedAt.toISOString().replace(/[:.]/g, '-');
