@@ -538,6 +538,17 @@ select:disabled { color: var(--muted); cursor: default; }
 .file-action > .icon:last-child, .search-result .icon { width: 14px; height: 14px; color: var(--muted); }
 .action-feedback { margin-bottom: 12px; overflow-wrap: anywhere; }
 .action-feedback[data-error], #saveMessage { color: var(--accent); }
+.author-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 16px 3px 0;
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+.author-credit:hover { color: var(--ink); }
+.author-credit .icon { width: 12px; height: 12px; }
 
 html.site-options { width: auto; height: auto; overflow: auto; min-height: 100%; }
 .site-options body { height: auto; display: block; }
@@ -575,18 +586,15 @@ footer {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 17px;
+  padding-inline: 17px;
   background: var(--rail);
   color: var(--muted);
   font-size: 10.5px;
 }
-footer a { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+footer > :not(.visually-hidden, :empty) { margin-block: 8px; }
 #exactEntryHint { display: none; }
 body:has(.exact-input[data-draft]) #saveStatus .icon { visibility: hidden; }
 body:has(.exact-input[data-draft]) .visually-hidden + #exactEntryHint { display: inline; }
-footer a { color: inherit; text-decoration: none; }
-footer a:hover { color: var(--ink); }
-footer .icon { width: 12px; height: 12px; }
 
 dialog {
   width: min(330px, calc(100% - 32px));
