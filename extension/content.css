@@ -447,7 +447,14 @@ main.analyse.is-relay {
 .analyse__board.main-board coords {
     display: var(--bc-display-board-coords, flex) !important;
     zoom: var(--bc-board-coordinate-scale, 100%) !important;
-    font-weight: var(--bc-board-coordinate-weight, 700) !important;
+    font-weight: 700 !important;
+}
+
+@container bc-settings style(--bc-board-coordinate-stroke-width) {
+    /* A heavier font face is not always available for the board's font. */
+    .analyse__board.main-board coords > coord {
+        -webkit-text-stroke: var(--bc-board-coordinate-stroke-width) currentColor !important;
+    }
 }
 
 @container bc-settings style(--bc-board-coordinate-case) {
