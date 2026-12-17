@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hasInvalidFont = () => [...FONT_INPUT_KEYS].some(key => !shared.isFontStack(elements[key].value));
   const OPTIONAL_COLOR_INPUT_FALLBACKS = {
     nameColor: '#ffffff',
+    boardCoordinateColor: '#ffffff',
     promotionHoverColor: '#d64f00'
   };
   const GENERIC_FONT_FAMILIES = new Set([

@@ -449,6 +449,25 @@ main.analyse.is-relay {
     zoom: var(--bc-board-coordinate-scale, 100%) !important;
 }
 
+@container bc-settings style(--bc-board-coordinate-case) {
+    .analyse__board.main-board coords > coord {
+        text-transform: var(--bc-board-coordinate-case) !important;
+    }
+}
+
+@container bc-settings style(--bc-board-coordinate-color) {
+    /* Lichess assigns individual colors to labels on light and dark squares. */
+    main.analyse.is-relay .analyse__board.main-board coords > coord {
+        color: var(--bc-board-coordinate-color) !important;
+    }
+}
+
+@container bc-settings style(--bc-board-coordinate-opacity) {
+    .analyse__board.main-board coords {
+        opacity: var(--bc-board-coordinate-opacity) !important;
+    }
+}
+
 /* Keep enlarged in-board labels in the square corners and above the pieces. */
 @container bc-settings style(--bc-board-coordinate-scale) and (not style(--bc-board-coordinate-scale: 100%)) {
     .coords-in .is2d .analyse__board.main-board coords:is(.files, .ranks) {

@@ -38,6 +38,9 @@
     hideEval: false,
     hideBoardCoords: true,
     boardCoordinateScale: '100',
+    boardCoordinateCase: '',
+    boardCoordinateColor: '',
+    boardCoordinateOpacity: '100',
     hideBoardResizeHandle: true,
     useCustomBoardColors: true,
     boardLightColor: '#f0d9b5',
@@ -347,6 +350,7 @@
     if (!text) return fallback === '' ? '' : undefined;
 
     if (key === 'playerOrderList') return normalizePlayerOrderList(text).join(',');
+    if (key === 'boardCoordinateCase') return ['uppercase', 'lowercase'].includes(text) ? text : undefined;
     if (key === 'playerInfoLayout') return ['inline', 'default'].includes(text) ? text : undefined;
     if (key.endsWith('Font')) return isFontStack(text) ? resolveFontSetting(text).label : undefined;
     if (key.endsWith('FontWeight')) return /^[1-9]00$/.test(text) ? text : undefined;
