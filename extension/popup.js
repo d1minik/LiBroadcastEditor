@@ -434,11 +434,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // Positive visibility switches still read and write the original hide* keys.
   const checkboxValue = (input, value) => input.hasAttribute('data-inverted') ? !value : value;
 
+  const setToggleValue = (button, value) => {
+    button.value = String(value);
+    button.setAttribute('aria-pressed', String(button.value === button.dataset.pressedValue));
+  };
+
   const collectSettingsFromUi = () => {
     const settings = {};
     for (const key in elements) {
       if (elements[key].type === 'checkbox') {
         settings[key] = checkboxValue(elements[key], elements[key].checked);
+      } else if (elements[key].dataset.pressedValue && typeof DEFAULT_SETTINGS[key] === 'boolean') {
+        settings[key] = elements[key].value === 'true';
       } else if (Object.prototype.hasOwnProperty.call(OPTIONAL_COLOR_INPUT_FALLBACKS, key)) {
         settings[key] = elements[key].dataset.customized === '1' ? elements[key].value : '';
       } else if (Object.prototype.hasOwnProperty.call(LIVEBOARD_RADIUS_INHERIT_MAP, key)) {
@@ -476,6 +483,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (settings[key] === undefined) continue;
       if (elements[key].type === 'checkbox') {
         elements[key].checked = checkboxValue(elements[key], Boolean(settings[key]));
+      } else if (elements[key].dataset.pressedValue) {
+        setToggleValue(elements[key], settings[key]);
       } else if (Object.prototype.hasOwnProperty.call(OPTIONAL_COLOR_INPUT_FALLBACKS, key)) {
         const value = String(settings[key] ?? '').trim();
         elements[key].value = value || OPTIONAL_COLOR_INPUT_FALLBACKS[key];
@@ -780,6 +789,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   for (const key in elements) {
     const input = elements[key];
+    const { pressedValue, unpressedValue } = input.dataset;
+    if (pressedValue) {
+      input.addEventListener('click', () => {
+        setToggleValue(input, input.value === pressedValue ? unpressedValue : pressedValue);
+        saveSettings();
+      });
+      continue;
+    }
     input.addEventListener('change', () => saveSettings());
     if (['text', 'number', 'range', 'color'].includes(input.type)) {
       input.addEventListener('input', () => {

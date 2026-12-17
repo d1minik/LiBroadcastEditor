@@ -185,6 +185,17 @@
               </div>
               <input type="range" id="boardRadius" data-setting="boardRadius" min="0" max="30" data-unit="px">
             </div>
+            <div class="setting-row">
+              <div class="row-label">
+                <label for="hideBoardResizeHandle">Resize handle</label>
+              </div>
+              <input type="checkbox" id="hideBoardResizeHandle" data-setting="hideBoardResizeHandle" role="switch" data-inverted>
+            </div>
+          </div>
+        </section>
+        <details class="settings-group">
+          <summary>Coordinates<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
+          <div class="group-body">
             <div class="setting-row" data-keywords="rank file labels">
               <div class="row-label">
                 <label for="hideBoardCoords">Board coordinates</label>
@@ -198,15 +209,14 @@
                 </div>
                 <input type="range" id="boardCoordinateScale" data-setting="boardCoordinateScale" min="100" max="200" data-unit="%">
               </div>
-              <div class="setting-row" data-keywords="file labels uppercase lowercase capital letters">
+              <div class="setting-row" data-keywords="file labels uppercase lowercase capital letters bold font weight">
                 <div class="row-label">
-                  <label for="boardCoordinateCase">Coordinate letters</label>
+                  <span class="field-label" id="coordinateLettersLabel">Coordinate letters</span>
                 </div>
-                <select id="boardCoordinateCase" data-setting="boardCoordinateCase">
-                  <option value="">Lichess default</option>
-                  <option value="uppercase">Uppercase (A–H)</option>
-                  <option value="lowercase">Lowercase (a–h)</option>
-                </select>
+                <div class="format-toggles" role="group" aria-labelledby="coordinateLettersLabel">
+                  <button type="button" id="boardCoordinateCase" data-setting="boardCoordinateCase" data-pressed-value="uppercase" data-unpressed-value="lowercase" aria-pressed="false" aria-label="Uppercase coordinate letters" title="Uppercase">A<span>A</span></button>
+                  <button type="button" id="boardCoordinateBold" data-setting="boardCoordinateBold" data-pressed-value="true" data-unpressed-value="false" aria-pressed="true" aria-label="Bold coordinates" title="Bold"><strong>B</strong></button>
+                </div>
               </div>
               <div class="setting-row" data-keywords="rank file labels">
                 <div class="row-label">
@@ -218,14 +228,8 @@
                 </div>
               </div>
             </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="hideBoardResizeHandle">Resize handle</label>
-              </div>
-              <input type="checkbox" id="hideBoardResizeHandle" data-setting="hideBoardResizeHandle" role="switch" data-inverted>
-            </div>
           </div>
-        </section>
+        </details>
         <details class="settings-group">
           <summary>Highlights<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
           <div class="group-body">

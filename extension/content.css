@@ -447,6 +447,7 @@ main.analyse.is-relay {
 .analyse__board.main-board coords {
     display: var(--bc-display-board-coords, flex) !important;
     zoom: var(--bc-board-coordinate-scale, 100%) !important;
+    font-weight: var(--bc-board-coordinate-weight, 700) !important;
 }
 
 @container bc-settings style(--bc-board-coordinate-case) {

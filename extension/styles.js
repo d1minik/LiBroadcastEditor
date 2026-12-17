@@ -48,6 +48,7 @@
       '--bc-underboard-margin': px(s.underboardMargin),
       '--bc-board-coordinate-scale': s.boardCoordinateScale + '%',
       '--bc-board-coordinate-case': s.boardCoordinateCase,
+      '--bc-board-coordinate-weight': s.boardCoordinateBold ? '700' : '400',
       '--bc-board-coordinate-color': s.boardCoordinateColor,
       '--bc-board-coordinate-opacity': usesCustomValue('boardCoordinateOpacity') ? s.boardCoordinateOpacity + '%' : '',
       '--bc-board-radius': px(s.boardRadius),

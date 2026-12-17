@@ -39,6 +39,7 @@
     hideBoardCoords: true,
     boardCoordinateScale: '100',
     boardCoordinateCase: '',
+    boardCoordinateBold: true, // Match the native weight for existing boards and presets.
     boardCoordinateColor: '',
     boardCoordinateOpacity: '100',
     hideBoardResizeHandle: true,

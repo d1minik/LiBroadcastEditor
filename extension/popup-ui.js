@@ -143,7 +143,7 @@ function initNavigation(elements) {
     row.classList.add('search-target');
     highlighted = row;
     const opacity = wantsOpacity && row.querySelector('.color-opacity input[type="range"]');
-    const control = opacity || (row.matches('button') ? row : row.querySelector('select, input, ol'));
+    const control = opacity || (row.matches('button') ? row : row.querySelector('select, input, ol, button[data-setting]'));
     if (control.disabled) row.tabIndex = -1;
     (control.disabled ? row : control).focus({ preventScroll: true });
     row.scrollIntoView({ block: 'nearest' });
