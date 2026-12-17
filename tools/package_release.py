@@ -1,5 +1,4 @@
-"""Build the extension ZIP from version-controlled source files that is ready for upload to the Chrome Web Store (manifest.json is at the root of the archive).
-"""
+"""Build the Chrome Web Store ZIP from the tracked extension files and LICENSE."""
 
 import json
 from pathlib import Path
@@ -27,8 +26,9 @@ def source_files(root):
         if member in sources:
             raise ValueError(f"Duplicate package member {member}")
         sources[member] = path
-    if "manifest.json" not in sources:
-        raise ValueError("manifest.json is missing from the package")
+    for required in ("manifest.json", "LICENSE"):
+        if required not in sources:
+            raise ValueError(f"{required} is missing from the package")
     return sources
 
 
@@ -47,8 +47,8 @@ def write_zip(target, entries):
 
 def build_release():
     root = Path(__file__).resolve().parents[1]
-    version = json.loads((root / "extension" / "manifest.json").read_text())["version"]
     sources = source_files(root)
+    version = json.loads(sources["manifest.json"].read_text())["version"]
     target = root / "releases" / f"LiBroadcastEditorV{version}.zip"
     write_zip(target, sources.items())
     print(target.name)
