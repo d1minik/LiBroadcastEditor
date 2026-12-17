@@ -1,8 +1,12 @@
 (() => {
+  if (globalThis.LiBroadcastContentLoaded) return;
+  globalThis.LiBroadcastContentLoaded = true;
+
   const shared = globalThis.LiBroadcastShared;
   const root = document.documentElement;
   const broadcast = 'main.analyse.is-relay';
   const mainBoardSelector = '.analyse__board.main-board';
+  const mirrorWrappers = ':scope > :is(.bc-liveboard-profile-wrap, .bc-multiboard-profile-wrap)';
   const pieceTypes = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
   const renderedGames = new Map();
   const liveboardRequests = new WeakMap();
@@ -202,13 +206,20 @@
     return view;
   }
 
+  function setGameClasses(game, kind, rows, enabled) {
+    const prefix = 'bc-' + kind;
+    game.classList.toggle(prefix + '-mimic', enabled);
+    rows.forEach((row, i) => {
+      row.classList.toggle(prefix + '-stage', enabled && i === 0);
+      row.classList.toggle(prefix + '-source-bottom', enabled && i === 1);
+    });
+  }
+
   function clearGame(game) {
     const state = renderedGames.get(game);
     if (!state) return;
     for (const view of state.views) view.wrap.remove();
-    game.classList.remove('bc-' + state.kind + '-mimic');
-    state.rows[0].classList.remove('bc-' + state.kind + '-stage');
-    state.rows[1].classList.remove('bc-' + state.kind + '-source-bottom');
+    setGameClasses(game, state.kind, state.rows, false);
     renderedGames.delete(game);
   }
 
@@ -221,14 +232,18 @@
       clearGame(game);
       state = undefined;
     }
+    // Only keep the mirrors managed by this instance. An earlier instance can
+    // leave its markup behind when Chrome reloads the extension.
+    for (const wrap of game.querySelectorAll(mirrorWrappers)) {
+      if (!state?.views.some(view => view.wrap === wrap)) wrap.remove();
+    }
     if (rows.length !== 2 || players.some(player => !player)) {
       clearGame(game);
+      setGameClasses(game, kind, rows, false);
       return;
     }
     const views = players.map((player, i) => syncProfile(state?.views[i], rows[i], player, kind, i === 0));
-    game.classList.toggle('bc-' + kind + '-mimic', true);
-    rows[0].classList.toggle('bc-' + kind + '-stage', true);
-    rows[1].classList.toggle('bc-' + kind + '-source-bottom', true);
+    setGameClasses(game, kind, rows, true);
     renderedGames.set(game, { kind, rows, views });
   }
 
