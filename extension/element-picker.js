@@ -13,8 +13,8 @@
     ['liveBoard', 'Liveboard playing surface', `${miniGame} .mini-game__board`],
     ['livePlayer', 'Liveboard player', `${miniGame} :is(${player}, .mini-game__player)`],
     ['liveGame', 'Liveboard game', miniGame],
-    ['blackClock', 'Top player clock', `${mainBoard} .relay-board-player-top .analyse__clock`],
-    ['whiteClock', 'Bottom player clock', `${mainBoard} .relay-board-player-bot .analyse__clock`],
+    ['clock', 'Top player clock', `${mainBoard} .relay-board-player-top .analyse__clock`],
+    ['clock', 'Bottom player clock', `${mainBoard} .relay-board-player-bot .analyse__clock`],
     ['photo', 'Player photo', `${mainBoard} ${player} .relay-board-player__photo`],
     ['title', 'Player title', `${mainBoard} ${player} .utitle`],
     ['name', 'Player name', `${mainBoard} ${player} .name`],
@@ -47,6 +47,13 @@
       return { key: 'background', label: 'Page background', element: hit };
     }
     return null;
+  }
+
+  function settingKey({ key, element }) {
+    if (key !== 'clock') return key;
+    const flipped = element.closest(mainBoard).querySelector(':scope > .cg-wrap.orientation-black');
+    const whiteRow = flipped ? '.relay-board-player-top' : '.relay-board-player-bot';
+    return element.closest(whiteRow) ? 'whiteClock' : 'blackClock';
   }
 
   function createOverlay(message) {
@@ -164,7 +171,7 @@
         return;
       }
       stopPicking();
-      const picked = { key: target.key };
+      const picked = { key: settingKey(target) };
       selection = picked;
       try {
         const result = await chrome.runtime.sendMessage({ action: 'bc-picker:open-popup' });
