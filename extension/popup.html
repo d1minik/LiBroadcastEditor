@@ -563,44 +563,32 @@
         <details class="settings-group">
           <summary>Text colors<svg class="icon" aria-hidden="true"><use href="popup-icons.svg#chevron-down"></use></svg></summary>
           <div class="group-body">
-            <h4>Name</h4>
             <div class="setting-row">
               <div class="row-label">
-                <label for="nameColor">Name color</label>
+                <label for="nameColor">Name</label>
               </div>
-              <input type="color" id="nameColor" data-setting="nameColor">
+              <div class="color-opacity">
+                <input type="color" id="nameColor" data-setting="nameColor">
+                <input type="range" id="nameOpacity" data-setting="nameOpacity" min="0" max="100" data-unit="%" aria-label="Name opacity">
+              </div>
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="nameOpacity">Name opacity</label>
+                <label for="titleColor">Title</label>
               </div>
-              <input type="range" id="nameOpacity" data-setting="nameOpacity" min="0" max="100" data-unit="%">
-            </div>
-            <h4>Title</h4>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="titleColor">Title color</label>
+              <div class="color-opacity">
+                <input type="color" id="titleColor" data-setting="titleColor">
+                <input type="range" id="titleOpacity" data-setting="titleOpacity" min="0" max="100" data-unit="%" aria-label="Title opacity">
               </div>
-              <input type="color" id="titleColor" data-setting="titleColor">
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="titleOpacity">Title opacity</label>
+                <label for="ratingColor">Rating</label>
               </div>
-              <input type="range" id="titleOpacity" data-setting="titleOpacity" min="0" max="100" data-unit="%">
-            </div>
-            <h4>Rating</h4>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="ratingColor">Rating color</label>
+              <div class="color-opacity">
+                <input type="color" id="ratingColor" data-setting="ratingColor">
+                <input type="range" id="ratingOpacity" data-setting="ratingOpacity" min="0" max="100" data-unit="%" aria-label="Rating opacity">
               </div>
-              <input type="color" id="ratingColor" data-setting="ratingColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="ratingOpacity">Rating opacity</label>
-              </div>
-              <input type="range" id="ratingOpacity" data-setting="ratingOpacity" min="0" max="100" data-unit="%">
             </div>
           </div>
         </details>
@@ -659,27 +647,21 @@
           <div class="group-body">
             <div class="setting-row">
               <div class="row-label">
-                <label for="clockWhiteColor">Text color</label>
+                <label for="clockWhiteColor">Text</label>
               </div>
-              <input type="color" id="clockWhiteColor" data-setting="clockWhiteColor">
+              <div class="color-opacity">
+                <input type="color" id="clockWhiteColor" data-setting="clockWhiteColor">
+                <input type="range" id="clockWhiteTextOpacity" data-setting="clockWhiteTextOpacity" min="0" max="100" data-unit="%" aria-label="White clock text opacity">
+              </div>
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="clockWhiteTextOpacity">Text opacity</label>
+                <label for="clockWhiteBgColor">Background</label>
               </div>
-              <input type="range" id="clockWhiteTextOpacity" data-setting="clockWhiteTextOpacity" min="0" max="100" data-unit="%">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="clockWhiteBgColor">Background color</label>
+              <div class="color-opacity">
+                <input type="color" id="clockWhiteBgColor" data-setting="clockWhiteBgColor">
+                <input type="range" id="clockWhiteBgOpacity" data-setting="clockWhiteBgOpacity" min="0" max="100" data-unit="%" aria-label="White clock background opacity">
               </div>
-              <input type="color" id="clockWhiteBgColor" data-setting="clockWhiteBgColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="clockWhiteBgOpacity">Background opacity</label>
-              </div>
-              <input type="range" id="clockWhiteBgOpacity" data-setting="clockWhiteBgOpacity" min="0" max="100" data-unit="%">
             </div>
           </div>
         </details>
@@ -692,27 +674,21 @@
           <div class="group-body">
             <div class="setting-row">
               <div class="row-label">
-                <label for="clockBlackColor">Text color</label>
+                <label for="clockBlackColor">Text</label>
               </div>
-              <input type="color" id="clockBlackColor" data-setting="clockBlackColor">
+              <div class="color-opacity">
+                <input type="color" id="clockBlackColor" data-setting="clockBlackColor">
+                <input type="range" id="clockBlackTextOpacity" data-setting="clockBlackTextOpacity" min="0" max="100" data-unit="%" aria-label="Black clock text opacity">
+              </div>
             </div>
             <div class="setting-row">
               <div class="row-label">
-                <label for="clockBlackTextOpacity">Text opacity</label>
+                <label for="clockBlackBgColor">Background</label>
               </div>
-              <input type="range" id="clockBlackTextOpacity" data-setting="clockBlackTextOpacity" min="0" max="100" data-unit="%">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="clockBlackBgColor">Background color</label>
+              <div class="color-opacity">
+                <input type="color" id="clockBlackBgColor" data-setting="clockBlackBgColor">
+                <input type="range" id="clockBlackBgOpacity" data-setting="clockBlackBgOpacity" min="0" max="100" data-unit="%" aria-label="Black clock background opacity">
               </div>
-              <input type="color" id="clockBlackBgColor" data-setting="clockBlackBgColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="clockBlackBgOpacity">Background opacity</label>
-              </div>
-              <input type="range" id="clockBlackBgOpacity" data-setting="clockBlackBgOpacity" min="0" max="100" data-unit="%">
             </div>
           </div>
         </details>
@@ -729,13 +705,10 @@
               <div class="row-label">
                 <label for="clockBorderColor">Border color</label>
               </div>
-              <input type="color" id="clockBorderColor" data-setting="clockBorderColor">
-            </div>
-            <div class="setting-row">
-              <div class="row-label">
-                <label for="clockBorderOpacity">Border opacity</label>
+              <div class="color-opacity">
+                <input type="color" id="clockBorderColor" data-setting="clockBorderColor">
+                <input type="range" id="clockBorderOpacity" data-setting="clockBorderOpacity" min="0" max="100" data-unit="%" aria-label="Clock border opacity">
               </div>
-              <input type="range" id="clockBorderOpacity" data-setting="clockBorderOpacity" min="0" max="100" data-unit="%">
             </div>
           </div>
         </details>
