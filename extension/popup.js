@@ -117,7 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const hasInvalidFont = () => [...FONT_INPUT_KEYS].some(key => !shared.isFontStack(elements[key].value));
   const OPTIONAL_COLOR_INPUT_FALLBACKS = {
     nameColor: '#ffffff',
-    boardCoordinateColor: '#ffffff',
+    boardCoordinateLightColor: '#ffffff',
+    boardCoordinateDarkColor: '#ffffff',
     promotionHoverColor: '#d64f00'
   };
   const GENERIC_FONT_FAMILIES = new Set([
@@ -551,6 +552,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const buildCssExportText = (settings) => {
+    // Older versions can still read a color shared by both square types.
+    const { boardCoordinateLightColor, boardCoordinateDarkColor } = settings;
+    const preset = {
+      ...settings,
+      boardCoordinateColor: boardCoordinateLightColor === boardCoordinateDarkColor ? boardCoordinateLightColor : ''
+    };
     const now = new Date();
     const lines = [
       '/* LiBroadcastEditor Settings Export */',
@@ -558,9 +565,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ':root {'
     ];
 
-    const sortedKeys = Object.keys(settings).sort();
+    const sortedKeys = Object.keys(preset).sort();
     for (const key of sortedKeys) {
-      lines.push(`  --bc-setting-${toCssSettingName(key)}: ${serializeCssSettingValue(key, settings[key])};`);
+      lines.push(`  --bc-setting-${toCssSettingName(key)}: ${serializeCssSettingValue(key, preset[key])};`);
     }
 
     lines.push('}');
@@ -583,7 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const parseCssSettings = (cssText) => {
     const parsed = {};
-    const knownKeys = new Set([...Object.keys(elements), 'playerOrderList']);
+    const knownKeys = new Set(shared.APPEARANCE_KEYS);
     const declarationRegex = /--bc-setting-([a-z0-9-]+)\s*:\s*([^;]+);/gi;
     let match = declarationRegex.exec(cssText);
 
@@ -603,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       match = declarationRegex.exec(cssText);
     }
-    return parsed;
+    return shared.splitCoordinateColor(parsed);
   };
 
   const importCssSettingsText = (cssText) => {

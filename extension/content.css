@@ -463,10 +463,15 @@ main.analyse.is-relay {
     }
 }
 
-@container bc-settings style(--bc-board-coordinate-color) {
-    /* Lichess assigns individual colors to labels on light and dark squares. */
-    main.analyse.is-relay .analyse__board.main-board coords > coord {
-        color: var(--bc-board-coordinate-color) !important;
+@container bc-settings style(--bc-board-coordinate-light-color) {
+    main.analyse.is-relay .analyse__board.main-board coords > coord.coord-light {
+        color: var(--bc-board-coordinate-light-color) !important;
+    }
+}
+
+@container bc-settings style(--bc-board-coordinate-dark-color) {
+    main.analyse.is-relay .analyse__board.main-board coords > coord.coord-dark {
+        color: var(--bc-board-coordinate-dark-color) !important;
     }
 }
 

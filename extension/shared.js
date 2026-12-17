@@ -40,7 +40,8 @@
     boardCoordinateScale: '116',
     boardCoordinateCase: 'uppercase',
     boardCoordinateBold: true,
-    boardCoordinateColor: '',
+    boardCoordinateLightColor: '',
+    boardCoordinateDarkColor: '',
     boardCoordinateOpacity: '100',
     hideBoardResizeHandle: true,
     useCustomBoardColors: true,
@@ -329,7 +330,8 @@
   const legacyOrderKeys = LEGACY_PLAYER_ORDER_ITEMS.map(item =>
     'playerOrder' + item[0].toUpperCase() + item.slice(1)
   );
-  const STORAGE_KEYS = Object.freeze([...Object.keys(DEFAULT_SETTINGS), ...legacyOrderKeys]);
+  const APPEARANCE_KEYS = Object.freeze([...Object.keys(DEFAULT_SETTINGS), 'boardCoordinateColor']);
+  const STORAGE_KEYS = Object.freeze([...APPEARANCE_KEYS, ...legacyOrderKeys]);
 
   function resolvePlayerOrder(settings) {
     if (typeof settings.playerOrderList === 'string' && settings.playerOrderList.trim()) {
@@ -344,6 +346,7 @@
   }
 
   function normalizeSetting(key, value) {
+    if (key === 'boardCoordinateColor') key = 'boardCoordinateLightColor';
     if (!Object.hasOwn(DEFAULT_SETTINGS, key)) return undefined;
     const fallback = DEFAULT_SETTINGS[key];
     if (typeof fallback === 'boolean') return typeof value === 'boolean' ? value : undefined;
@@ -368,12 +371,23 @@
     return text;
   }
 
+  function splitCoordinateColor(input) {
+    if (!Object.hasOwn(input, 'boardCoordinateColor')) return input;
+    const { boardCoordinateColor, ...settings } = input;
+    return {
+      boardCoordinateLightColor: boardCoordinateColor,
+      boardCoordinateDarkColor: boardCoordinateColor,
+      ...settings
+    };
+  }
+
   function normalizeSettings(input = {}) {
+    const source = splitCoordinateColor(input);
     const settings = { ...DEFAULT_SETTINGS };
     for (const key of Object.keys(settings)) {
-      if (Object.hasOwn(input, key)) settings[key] = normalizeSetting(key, input[key]) ?? DEFAULT_SETTINGS[key];
+      if (Object.hasOwn(source, key)) settings[key] = normalizeSetting(key, source[key]) ?? DEFAULT_SETTINGS[key];
     }
-    settings.playerOrderList = resolvePlayerOrder(input).join(',');
+    settings.playerOrderList = resolvePlayerOrder(source).join(',');
     return settings;
   }
 
@@ -391,6 +405,7 @@
   }
 
   globalScope.LiBroadcastShared = Object.freeze({
+    APPEARANCE_KEYS,
     BROADCAST_ORIGINS,
     DEFAULT_PLAYER_ORDER,
     DEFAULT_SETTINGS,
@@ -412,6 +427,7 @@
     resolveFontCssValue,
     resolveFontSetting,
     resolvePlayerOrder,
+    splitCoordinateColor,
     stripMatchingQuotes
   });
 })(globalThis);

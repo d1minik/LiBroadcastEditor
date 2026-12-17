@@ -207,14 +207,23 @@
                   <button type="button" id="boardCoordinateBold" data-setting="boardCoordinateBold" data-pressed-value="true" data-unpressed-value="false" aria-pressed="true" aria-label="Bold coordinates" title="Bold"><strong>B</strong></button>
                 </div>
               </div>
+              <div class="setting-row" data-keywords="coordinate rank file labels">
+                <div class="row-label">
+                  <label for="boardCoordinateLightColor">Color on light squares</label>
+                </div>
+                <input type="color" id="boardCoordinateLightColor" data-setting="boardCoordinateLightColor">
+              </div>
+              <div class="setting-row" data-keywords="coordinate rank file labels">
+                <div class="row-label">
+                  <label for="boardCoordinateDarkColor">Color on dark squares</label>
+                </div>
+                <input type="color" id="boardCoordinateDarkColor" data-setting="boardCoordinateDarkColor">
+              </div>
               <div class="setting-row" data-keywords="rank file labels">
                 <div class="row-label">
-                  <label for="boardCoordinateColor">Coordinate color</label>
+                  <label for="boardCoordinateOpacity">Coordinate opacity</label>
                 </div>
-                <div class="color-opacity">
-                  <input type="color" id="boardCoordinateColor" data-setting="boardCoordinateColor">
-                  <input type="range" id="boardCoordinateOpacity" data-setting="boardCoordinateOpacity" min="0" max="100" data-unit="%" aria-label="Coordinate opacity">
-                </div>
+                <input type="range" id="boardCoordinateOpacity" data-setting="boardCoordinateOpacity" min="0" max="100" data-unit="%">
               </div>
             </div>
           </div>

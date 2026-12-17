@@ -1,5 +1,4 @@
 (function attachBroadcastStorage(shared) {
-  const appearanceKeys = Object.keys(shared.DEFAULT_SETTINGS);
   // An empty 2.4 snapshot means the user kept the old defaults. New profiles
   // record the two defaults that changed in 2.5 when creating their snapshot.
   const previousDefaults = { hideBoardCoords: true, boardCoordinateScale: '100' };
@@ -33,14 +32,18 @@
   }
 
   async function readAppearance() {
-    const { legacyAppearance, ...local } = await chrome.storage.local.get(['legacyAppearance', ...appearanceKeys]);
+    const { legacyAppearance, ...local } = await chrome.storage.local.get(['legacyAppearance', ...shared.APPEARANCE_KEYS]);
     let legacy = legacyAppearance;
     if (legacy == null) {
       const hasLocalSettings = Object.keys(local).length > 0;
       pendingImport ??= importPreviousSettings(hasLocalSettings).finally(() => { pendingImport = undefined; });
       legacy = await pendingImport;
     }
-    return shared.normalizeSettings({ ...previousDefaults, ...legacy, ...local });
+    return shared.normalizeSettings({
+      ...previousDefaults,
+      ...shared.splitCoordinateColor(legacy),
+      ...shared.splitCoordinateColor(local)
+    });
   }
 
   globalThis.LiBroadcastStorage = Object.freeze({ readAppearance });
