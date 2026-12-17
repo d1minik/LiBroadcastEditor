@@ -10,14 +10,21 @@
 
   // Unpacked upgrades can be reported as fresh installs. Use a local snapshot
   // as the migration marker. Local edits always take precedence over this copy.
-  async function importPreviousSettings(hasLocalSettings) {
+  async function importPreviousSettings(local, snapshot) {
+    const existingProfile = !snapshot && Object.keys(local).length > 0;
     let values;
     try {
       values = await chrome.storage.sync.get(shared.STORAGE_KEYS);
     } catch (error) {
       // Managed or unavailable Sync must not prevent use of the local profile.
       console.warn('[LiBroadcastEditor] Previous Sync settings could not be read', error);
-      return hasLocalSettings ? {} : newProfileDefaults;
+      if (existingProfile) return {};
+      if (snapshot) return snapshot;
+      // Remember that the profile started empty. Edits before the next Sync
+      // attempt must not make it look like an upgrade from 2.4.
+      const provisional = { ...newProfileDefaults, syncPending: true };
+      await chrome.storage.local.set({ legacyAppearance: provisional });
+      return provisional;
     }
     const legacy = {};
     for (const [key, value] of Object.entries(values)) {
@@ -26,17 +33,16 @@
     }
     const order = shared.resolvePlayerOrder(values).join(',');
     if (order !== shared.DEFAULT_PLAYER_ORDER) legacy.playerOrderList = order;
-    const snapshot = hasLocalSettings || Object.keys(legacy).length ? legacy : newProfileDefaults;
-    await chrome.storage.local.set({ legacyAppearance: snapshot });
-    return snapshot;
+    const imported = existingProfile || Object.keys(legacy).length ? legacy : newProfileDefaults;
+    await chrome.storage.local.set({ legacyAppearance: imported });
+    return imported;
   }
 
   async function readAppearance() {
     const { legacyAppearance, ...local } = await chrome.storage.local.get(['legacyAppearance', ...shared.APPEARANCE_KEYS]);
     let legacy = legacyAppearance;
-    if (legacy == null) {
-      const hasLocalSettings = Object.keys(local).length > 0;
-      pendingImport ??= importPreviousSettings(hasLocalSettings).finally(() => { pendingImport = undefined; });
+    if (legacy == null || legacy.syncPending) {
+      pendingImport ??= importPreviousSettings(local, legacy).finally(() => { pendingImport = undefined; });
       legacy = await pendingImport;
     }
     return shared.normalizeSettings({
