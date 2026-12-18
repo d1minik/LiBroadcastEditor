@@ -56,6 +56,7 @@
       '--bc-board-radius': px(s.boardRadius),
       '--bc-board-light': s.boardLightColor,
       '--bc-board-dark': s.boardDarkColor,
+      '--bc-keep-board-colors-in-variations': s.keepBoardColorsInVariations ? 'true' : '',
       '--bc-arrow-primary-color': s.arrowPrimaryColor,
       '--bc-arrow-secondary-color': s.arrowSecondaryColor,
       '--bc-arrow-tertiary-color': s.arrowTertiaryColor,

@@ -444,6 +444,12 @@ main.analyse.is-relay {
     box-shadow: none !important;
 }
 
+@container bc-settings style(--bc-keep-board-colors-in-variations: true) {
+    main.analyse.is-relay.relay-in-variation .main-board cg-board {
+        filter: none !important;
+    }
+}
+
 .analyse__board.main-board coords {
     display: var(--bc-display-board-coords, flex) !important;
     zoom: var(--bc-board-coordinate-scale, 100%) !important;

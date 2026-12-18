@@ -47,6 +47,7 @@
     useCustomBoardColors: true,
     boardLightColor: '#f0d9b5',
     boardDarkColor: '#b58863',
+    keepBoardColorsInVariations: false,
     arrowPrimaryColor: '#15781b',
     arrowSecondaryColor: '#882020',
     arrowTertiaryColor: '#003088',
