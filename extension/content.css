@@ -432,16 +432,40 @@ main.analyse.is-relay {
     ) !important;
 }
 
-/* Main board */
-.analyse__board.main-board .cg-wrap,
-.analyse__board.main-board cg-container,
-.analyse__board.main-board cg-board {
+/* Clip the playing surface, not the wrappers shared by the outside coordinates
+   and Chessground badges. Either can extend over the gauge or the player bar. */
+.analyse__board.main-board :is(.cg-wrap, cg-container) {
+    border-radius: var(--bc-board-radius, 6px) !important;
+    overflow: visible !important;
+}
+
+.analyse__board.main-board cg-board,
+.coords-in .analyse__board.main-board cg-container > :is(.cg-shapes, .cg-shapes-below, .cg-custom-below, cg-auto-pieces) {
     border-radius: var(--bc-board-radius, 6px) !important;
     overflow: hidden !important;
 }
 
 .analyse__board.main-board cg-board {
     box-shadow: none !important;
+}
+
+/* Lichess extends the resize handle 9px past the bottom right corner.
+   Keep its hit area inside the rounded board when coordinates are inside. */
+.coords-in .analyse__board.main-board cg-resize {
+    clip-path: inset(-100% 9px 9px -100% round 0 0 var(--bc-board-radius, 6px) 0);
+}
+
+.analyse__board.main-board svg.cg-custom-svgs:has(circle[r="50"][filter]) {
+    z-index: 6; /* Above the enlarged rank labels. */
+}
+
+/* On large boards the top row can reach the clock. In Chessground's 8×8
+   viewBox a badge overhangs its square by 0.12 units. Limit that overhang
+   to the player gap and the bottom padding of the upper bar. */
+.analyse__board.main-board:has(> .relay-board-player-top) svg.cg-custom-svgs
+    > g > g[transform$=",-3.5)"]:has(> svg > g > circle[r="50"][filter]) {
+    --bc-badge-clearance: calc(var(--bc-player-margin, 0px) + 10px);
+    translate: 0 max(0px, .12px - var(--bc-badge-clearance) / var(---cg-height) * 8px);
 }
 
 @container bc-settings style(--bc-keep-board-colors-in-variations: true) {
@@ -484,13 +508,6 @@ main.analyse.is-relay {
 @container bc-settings style(--bc-board-coordinate-opacity) {
     .analyse__board.main-board coords {
         opacity: var(--bc-board-coordinate-opacity) !important;
-    }
-}
-
-/* Outside labels sit beyond the container. Keep clipping on the playing surface itself. */
-@container bc-settings style(--bc-display-board-coords: flex) {
-    .coords-out .is2d .analyse__board.main-board :is(.cg-wrap, cg-container) {
-        overflow: visible !important;
     }
 }
 
@@ -712,11 +729,110 @@ main.analyse.is-relay .analyse__underboard .mini-game square.last-move {
     }
 }
 
-@container bc-settings style(--bc-hide-unknown-result-marker: true) {
-    /* Lichess's fallback result icon has no class. Match its cross path
-       so other result icons and custom Chessground annotations stay visible. */
-    .analyse__board.main-board svg.cg-custom-svgs > g > g > svg:has(> g > path[d^="M18 18h12l20 20 20-20h12v12"]) {
-        display: none !important;
+/* The stylesheet can paint a finished game before the initial storage read.
+   Wait for an explicit false before showing the result. */
+@container bc-settings not (style(--bc-hide-unknown-result-marker: false)) {
+    /* In both selectors below, & is the path of a result icon. */
+    path:is(
+        [d^="M38 18 33 82M62 18l-5 64"],    /* Checkmate */
+        [d^="M20 14h8v72h-8zm8 4h45"],      /* Resignation */
+        [d^="M18 12h10v76H18zm10 0h28"],    /* Abandonment */
+        [d^="M46 30h8v22h-8zm0 18h20"],     /* Time forfeit */
+        [d^="M18 18h12l20 20 20-20h12v12"], /* Fallback cross */
+        [d^="M18 27h64v12H18zm0 34h64"],    /* Draw */
+        [d^="M31 48v-9c0-11 8-19 19-19"]    /* Stalemate */
+    ) {
+        /* Leave the shared SVG filter available to other badges. */
+        .analyse__board.main-board svg.cg-custom-svgs > g > g > svg > g:has(> &) {
+            display: none !important;
+        }
+
+        /* Chessground keeps badges in sibling groups and can reuse them in any
+           order. Match the square in cgHash on both sides so a draw on two
+           squares cannot move annotations elsewhere. This also runs in Stylus. */
+        .analyse__board.main-board svg.cg-custom-svgs > g > :is(
+            g:has(> [cgHash*=",a1,"] > svg > g > &) > [cgHash*=",a1,"],
+            g:has(> [cgHash*=",a2,"] > svg > g > &) > [cgHash*=",a2,"],
+            g:has(> [cgHash*=",a3,"] > svg > g > &) > [cgHash*=",a3,"],
+            g:has(> [cgHash*=",a4,"] > svg > g > &) > [cgHash*=",a4,"],
+            g:has(> [cgHash*=",a5,"] > svg > g > &) > [cgHash*=",a5,"],
+            g:has(> [cgHash*=",a6,"] > svg > g > &) > [cgHash*=",a6,"],
+            g:has(> [cgHash*=",a7,"] > svg > g > &) > [cgHash*=",a7,"],
+            g:has(> [cgHash*=",a8,"] > svg > g > &) > [cgHash*=",a8,"],
+            g:has(> [cgHash*=",b1,"] > svg > g > &) > [cgHash*=",b1,"],
+            g:has(> [cgHash*=",b2,"] > svg > g > &) > [cgHash*=",b2,"],
+            g:has(> [cgHash*=",b3,"] > svg > g > &) > [cgHash*=",b3,"],
+            g:has(> [cgHash*=",b4,"] > svg > g > &) > [cgHash*=",b4,"],
+            g:has(> [cgHash*=",b5,"] > svg > g > &) > [cgHash*=",b5,"],
+            g:has(> [cgHash*=",b6,"] > svg > g > &) > [cgHash*=",b6,"],
+            g:has(> [cgHash*=",b7,"] > svg > g > &) > [cgHash*=",b7,"],
+            g:has(> [cgHash*=",b8,"] > svg > g > &) > [cgHash*=",b8,"],
+            g:has(> [cgHash*=",c1,"] > svg > g > &) > [cgHash*=",c1,"],
+            g:has(> [cgHash*=",c2,"] > svg > g > &) > [cgHash*=",c2,"],
+            g:has(> [cgHash*=",c3,"] > svg > g > &) > [cgHash*=",c3,"],
+            g:has(> [cgHash*=",c4,"] > svg > g > &) > [cgHash*=",c4,"],
+            g:has(> [cgHash*=",c5,"] > svg > g > &) > [cgHash*=",c5,"],
+            g:has(> [cgHash*=",c6,"] > svg > g > &) > [cgHash*=",c6,"],
+            g:has(> [cgHash*=",c7,"] > svg > g > &) > [cgHash*=",c7,"],
+            g:has(> [cgHash*=",c8,"] > svg > g > &) > [cgHash*=",c8,"],
+            g:has(> [cgHash*=",d1,"] > svg > g > &) > [cgHash*=",d1,"],
+            g:has(> [cgHash*=",d2,"] > svg > g > &) > [cgHash*=",d2,"],
+            g:has(> [cgHash*=",d3,"] > svg > g > &) > [cgHash*=",d3,"],
+            g:has(> [cgHash*=",d4,"] > svg > g > &) > [cgHash*=",d4,"],
+            g:has(> [cgHash*=",d5,"] > svg > g > &) > [cgHash*=",d5,"],
+            g:has(> [cgHash*=",d6,"] > svg > g > &) > [cgHash*=",d6,"],
+            g:has(> [cgHash*=",d7,"] > svg > g > &) > [cgHash*=",d7,"],
+            g:has(> [cgHash*=",d8,"] > svg > g > &) > [cgHash*=",d8,"],
+            g:has(> [cgHash*=",e1,"] > svg > g > &) > [cgHash*=",e1,"],
+            g:has(> [cgHash*=",e2,"] > svg > g > &) > [cgHash*=",e2,"],
+            g:has(> [cgHash*=",e3,"] > svg > g > &) > [cgHash*=",e3,"],
+            g:has(> [cgHash*=",e4,"] > svg > g > &) > [cgHash*=",e4,"],
+            g:has(> [cgHash*=",e5,"] > svg > g > &) > [cgHash*=",e5,"],
+            g:has(> [cgHash*=",e6,"] > svg > g > &) > [cgHash*=",e6,"],
+            g:has(> [cgHash*=",e7,"] > svg > g > &) > [cgHash*=",e7,"],
+            g:has(> [cgHash*=",e8,"] > svg > g > &) > [cgHash*=",e8,"],
+            g:has(> [cgHash*=",f1,"] > svg > g > &) > [cgHash*=",f1,"],
+            g:has(> [cgHash*=",f2,"] > svg > g > &) > [cgHash*=",f2,"],
+            g:has(> [cgHash*=",f3,"] > svg > g > &) > [cgHash*=",f3,"],
+            g:has(> [cgHash*=",f4,"] > svg > g > &) > [cgHash*=",f4,"],
+            g:has(> [cgHash*=",f5,"] > svg > g > &) > [cgHash*=",f5,"],
+            g:has(> [cgHash*=",f6,"] > svg > g > &) > [cgHash*=",f6,"],
+            g:has(> [cgHash*=",f7,"] > svg > g > &) > [cgHash*=",f7,"],
+            g:has(> [cgHash*=",f8,"] > svg > g > &) > [cgHash*=",f8,"],
+            g:has(> [cgHash*=",g1,"] > svg > g > &) > [cgHash*=",g1,"],
+            g:has(> [cgHash*=",g2,"] > svg > g > &) > [cgHash*=",g2,"],
+            g:has(> [cgHash*=",g3,"] > svg > g > &) > [cgHash*=",g3,"],
+            g:has(> [cgHash*=",g4,"] > svg > g > &) > [cgHash*=",g4,"],
+            g:has(> [cgHash*=",g5,"] > svg > g > &) > [cgHash*=",g5,"],
+            g:has(> [cgHash*=",g6,"] > svg > g > &) > [cgHash*=",g6,"],
+            g:has(> [cgHash*=",g7,"] > svg > g > &) > [cgHash*=",g7,"],
+            g:has(> [cgHash*=",g8,"] > svg > g > &) > [cgHash*=",g8,"],
+            g:has(> [cgHash*=",h1,"] > svg > g > &) > [cgHash*=",h1,"],
+            g:has(> [cgHash*=",h2,"] > svg > g > &) > [cgHash*=",h2,"],
+            g:has(> [cgHash*=",h3,"] > svg > g > &) > [cgHash*=",h3,"],
+            g:has(> [cgHash*=",h4,"] > svg > g > &) > [cgHash*=",h4,"],
+            g:has(> [cgHash*=",h5,"] > svg > g > &) > [cgHash*=",h5,"],
+            g:has(> [cgHash*=",h6,"] > svg > g > &) > [cgHash*=",h6,"],
+            g:has(> [cgHash*=",h7,"] > svg > g > &) > [cgHash*=",h7,"],
+            g:has(> [cgHash*=",h8,"] > svg > g > &) > [cgHash*=",h8,"]
+        ) > svg > g:has(> circle[r="50"][filter]):not(:has(> &)) {
+            /* Don't paint a stacked annotation until we know its slot. */
+            @container bc-settings not (style(--bc-hide-unknown-result-marker)) {
+                visibility: hidden;
+            }
+
+            /* Lichess counts the hidden result as the first of four slots.
+               Move each badge one slot right in its 100-unit SVG viewBox.
+               The fourth badge wraps from the rightmost slot to the left. */
+            &[transform="matrix(.4 0 0 .4 43 -12)"],
+            &[transform="matrix(.4 0 0 .4 15 -12)"],
+            &[transform="matrix(.4 0 0 .4 -13 -12)"] {
+                translate: 28px 0;
+            }
+            &[transform="matrix(.4 0 0 .4 71 -12)"] {
+                translate: -84px 0;
+            }
+        }
     }
 }
 
